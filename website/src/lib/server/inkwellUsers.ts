@@ -21,12 +21,41 @@ const BACKLINK_SOURCE = "uk.ewancroft.inkwell.user:app";
 const MAX_USERS = 48;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
+// The `uk.ewancroft.inkwell.user` record is self-attesting: anyone can write
+// one to their own repo and Constellation will index it. These DIDs have been
+// used to flood the carousel with non-Inkwell records and fake publications,
+// so they are dropped here before the cap is applied. Add DIDs; do not remove
+// entries without checking the account's records first.
+const EXCLUDED_DIDS: ReadonlySet<string> = new Set([
+  // Reported spam/abuse account (@carelessw.bsky.social).
+  "did:plc:2wjcxs4db5vz2cqbc6votdtt",
+]);
+
+// Bluesky moderation labels that mean the account should not be advertised.
+const EXCLUDED_LABEL_VALUES: ReadonlySet<string> = new Set([
+  "!hide",
+  "!takedown",
+  "!suspend",
+  "spam",
+]);
+
 import type { InkwellUser } from "#lib/inkwellUser.ts";
 
 export type { InkwellUser };
 
 type Cache = { at: number; users: InkwellUser[] };
 let cache: Cache | null = null;
+
+type ProfileLabel = { val?: string };
+
+function isExcludedProfile(
+  profile: { labels?: ProfileLabel[] } | null,
+): boolean {
+  return (profile?.labels ?? []).some(
+    (label) =>
+      typeof label.val === "string" && EXCLUDED_LABEL_VALUES.has(label.val),
+  );
+}
 
 async function fetchJson(url: string): Promise<unknown> {
   const res = await fetch(url, { headers: { Accept: "application/json" } });
@@ -48,7 +77,9 @@ export async function loadInkwellUsers(): Promise<InkwellUser[]> {
 
     const dids = Array.from(
       new Set((backlinks.records ?? []).map((r) => r.did).filter(Boolean)),
-    ).slice(0, MAX_USERS) as string[];
+    )
+      .filter((did) => !EXCLUDED_DIDS.has(did as string))
+      .slice(0, MAX_USERS) as string[];
 
     const resolved = await Promise.all(
       dids.map(async (did): Promise<InkwellUser | null> => {
@@ -63,10 +94,13 @@ export async function loadInkwellUsers(): Promise<InkwellUser[]> {
               handle?: string;
               displayName?: string;
               avatar?: string;
+              labels?: ProfileLabel[];
             } | null>,
           ]);
+          if (isExcludedProfile(profile)) return null;
           const handle =
             mini?.handle ?? profile?.handle ?? did.replace(/^did:plc:/, "");
+          if (handle === "handle.invalid") return null;
           return {
             handle,
             displayName: profile?.displayName ?? null,
