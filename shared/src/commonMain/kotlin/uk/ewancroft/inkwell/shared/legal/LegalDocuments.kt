@@ -11,12 +11,12 @@ package uk.ewancroft.inkwell.shared.legal
  * generated separately since it isn't part of this KMP module.
  */
 object LegalDocuments {
-    const val VERSION = "2.0"
-    const val EFFECTIVE_DATE = "21 August 2026"
-    const val EFFECTIVE_DATE_ISO = "2026-08-21"
+    const val VERSION = "2.1"
+    const val EFFECTIVE_DATE = "1 December 2026"
+    const val EFFECTIVE_DATE_ISO = "2026-12-01"
 
     val privacyMarkdown: String = """
-        |**Version 2.0 — Effective Date: 21 August 2026**
+        |**Version 2.1 — Effective Date: 1 December 2026**
         |
         |Inkwell is a decentralised client for the Standard.site ecosystem on the AT Protocol. Your data belongs to you. This policy applies to Inkwell for iOS (version 2.7.3, build 64, distributed via AltStore), Inkwell for Android (version 2.7.3, distributed via a self-hosted F-Droid repository), and the website at inkwell.ewancroft.uk.
         |
@@ -40,6 +40,15 @@ object LegalDocuments {
         |- **Android:** Your OAuth session (access and refresh tokens, and the DPoP private key) is encrypted on your device with AES-256-GCM under a non-exportable key that Inkwell generates in the Android Keystore, hardware-backed on devices that provide a secure element. Only the resulting ciphertext, its nonce, and a format version are written to app-private storage, so the stored file is unreadable without the key, and the key never leaves the Keystore. The session is explicitly excluded from Android backup and device transfer, because its Keystore key cannot be restored alongside it. Notification state, already-seen record URIs, and preferences are stored in ordinary app-private SharedPreferences.
         |
         |This data never leaves your device except as part of a device backup (see section 6). Uninstalling the app, or signing out, removes it.
+        |
+        |### Draft sync (optional)
+        |
+        |Writer drafts are saved on your device. Draft sync is off unless you turn it on, and it needs a PDS that supports AT Protocol Spaces. While it is on, Inkwell also copies the text and details of your drafts, but not their images, into a private space on your own PDS, so that you can continue writing on another device. Turning it on asks you to sign in again to give Inkwell permission to use that space.
+        |
+        |A private space is not public: your drafts are not published to the AT Protocol network. It is **not end-to-end encrypted**, so your PDS operator can read them, and so can any other app you permit to read that space. The developer receives nothing.
+        |
+        |- **Legal basis:** consent (UK GDPR Art. 6(1)(a)). The app is fully usable without draft sync.
+        |- **Retention and removal:** synced drafts stay on your PDS until you delete them. Turning sync off stops further copies but does not by itself delete the ones already there, and signing out or uninstalling does not delete them either. Your PDS operator's backups may keep copies after deletion.
         |
         |## 4. Authentication
         |
@@ -118,7 +127,7 @@ object LegalDocuments {
         """.trimMargin()
 
     val termsMarkdown: String = """
-        |**Version 2.0 — Effective Date: 21 August 2026**
+        |**Version 2.1 — Effective Date: 1 December 2026**
         |
         |By downloading or using Inkwell (the “App”), you agree to these terms. Inkwell is provided for iOS (version 2.7.3, build 64) via AltStore and for Android (version 2.7.3) via a self-hosted F-Droid repository. It is not distributed through the Apple App Store or Google Play.
         |

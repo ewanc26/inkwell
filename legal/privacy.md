@@ -21,6 +21,15 @@ There are two narrow exceptions, described in sections 7 and 8: the optional in-
 
 This data never leaves your device except as part of a device backup (see section 6). Uninstalling the app, or signing out, removes it.
 
+### Draft sync (optional)
+
+Writer drafts are saved on your device. Draft sync is off unless you turn it on, and it needs a PDS that supports AT Protocol Spaces. While it is on, Inkwell also copies the text and details of your drafts, but not their images, into a private space on your own PDS, so that you can continue writing on another device. Turning it on asks you to sign in again to give Inkwell permission to use that space.
+
+A private space is not public: your drafts are not published to the AT Protocol network. It is **not end-to-end encrypted**, so your PDS operator can read them, and so can any other app you permit to read that space. The developer receives nothing.
+
+- **Legal basis:** consent (UK GDPR Art. 6(1)(a)). The app is fully usable without draft sync.
+- **Retention and removal:** synced drafts stay on your PDS until you delete them. Turning sync off stops further copies but does not by itself delete the ones already there, and signing out or uninstalling does not delete them either. Your PDS operator's backups may keep copies after deletion.
+
 ## 4. Authentication
 
 Inkwell uses OAuth 2.1 with DPoP to sign in to your AT Protocol account via the system browser. Inkwell never sees or stores your account password or an app password. Your tokens are held only on your device and sent only to your own PDS.
