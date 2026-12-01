@@ -4,8 +4,8 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "An unpublished Standard.site document being written. Private: kept only in a uk.ewancroft.inkwell.drafts space, never in a public repository. Text and metadata only, no blobs.",
-      "key": "tid",
+      "description": "An unpublished Standard.site document being written. Private: kept only in a uk.ewancroft.inkwell.drafts space, never in a public repository. Text and metadata only, no blobs. Inkwell keeps one draft per account, under the record key current.",
+      "key": "any",
       "record": {
         "type": "object",
         "required": ["markdown", "savedAt"],
