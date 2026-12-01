@@ -16,4 +16,10 @@ object OAuthScopes {
     const val MODERATION = "moderation"
     /** Scope for the Inkwell-user declaration record write. */
     const val REPO_USER = "repo:uk.ewancroft.inkwell.user"
+    /**
+     * The private Spaces space for synced Writer drafts. The collection is named
+     * so the grant works before the space type's lexicon is published.
+     */
+    const val SPACE_DRAFTS =
+        "space:uk.ewancroft.inkwell.drafts?collection=uk.ewancroft.inkwell.draft&manage=create"
 }

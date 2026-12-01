@@ -72,6 +72,12 @@ object InkwellOAuthScopes {
     )
 
     /**
+     * Declared in client metadata but not part of the sign-in request: asked for
+     * only when someone turns on the feature that needs them.
+     */
+    val OPT_IN_SCOPES: List<String> = listOf(OAuthScopes.SPACE_DRAFTS)
+
+    /**
      * What the app actually asks for at authorization time.
      *
      * @param usePermissionSet when `true`, the four `repo:site.standard.*` scopes are
@@ -102,7 +108,8 @@ object InkwellOAuthScopes {
             StandardSitePermissionSets.AUTH_FULL_EXPANSION +
             StandardSitePermissionSets.INCLUDE_AUTH_FULL +
             APP_RECORD_SCOPES +
-            MODERATION_SCOPES
+            MODERATION_SCOPES +
+            OPT_IN_SCOPES
 
     /** Space-joined form of [runtimeScopes], as sent in the OAuth `scope` parameter. */
     fun runtimeScopeString(
