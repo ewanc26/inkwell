@@ -103,6 +103,12 @@ enum InkwellOAuthScopes {
         "rpc:com.atproto.moderation.createReport?aud=did:web:api.bsky.app%23bsky_appview",
     ]
 
+    /// Declared in client metadata but not part of the sign-in request: asked for
+    /// only when someone turns on the feature that needs them.
+    static let optInScopes = [
+        "space:uk.ewancroft.inkwell.drafts?collection=uk.ewancroft.inkwell.draft&manage=create",
+    ]
+
     /// What the app actually asks for at authorization time.
     static func requested(usePermissionSet: Bool = InkwellOAuthScopes.usePermissionSet) -> [String] {
         alwaysExplicit
@@ -119,6 +125,7 @@ enum InkwellOAuthScopes {
             + [includeAuthFull]
             + appRecordScopes
             + moderationScopes
+            + optInScopes
     }
 
     /// Expands a known `include:` scope into the granular scopes it grants, or `nil` if

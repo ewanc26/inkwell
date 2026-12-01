@@ -71,6 +71,16 @@ class InkwellOAuthScopesTest {
     }
 
     @Test
+    fun optInScopesAreDeclaredButNotAskedForAtSignIn() {
+        for (scope in InkwellOAuthScopes.OPT_IN_SCOPES) {
+            assertTrue(scope in InkwellOAuthScopes.clientMetadataScopes())
+            for (usePermissionSet in listOf(false, true)) {
+                assertTrue(scope !in InkwellOAuthScopes.runtimeScopes(usePermissionSet))
+            }
+        }
+    }
+
+    @Test
     fun declaredMetadataSatisfiesAuthorizationServerValidation() {
         val declared = InkwellOAuthScopes.clientMetadataScopes()
 
