@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
  * account's private `uk.ewancroft.inkwell.drafts` space.
  * See `lexicons/uk/ewancroft/inkwell/`.
  *
- * Nothing sends these yet. Images are not carried: [WriterDraftSchema]'s
+ * Images are not carried: [WriterDraftSchema]'s
  * uploaded blob keys and cover image stay on the device, because the first
  * version of sync is text and metadata only.
  */
@@ -47,12 +47,6 @@ object DraftSpace {
 
     /** The Writer keeps one draft per account, so every device uses this key. */
     const val RECORD_KEY = "current"
-
-    /**
-     * The OAuth scope draft sync asks for, on top of the usual ones. The
-     * collection is named so it works before the space type is published.
-     */
-    const val OAUTH_SCOPE = "space:$TYPE?collection=$COLLECTION&manage=create"
 
     /** The space reference for [accountDid]'s own drafts. */
     fun reference(accountDid: String): String = "at:space/$accountDid/$TYPE/$KEY"
