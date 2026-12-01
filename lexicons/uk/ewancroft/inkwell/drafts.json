@@ -1,0 +1,13 @@
+{
+  "lexicon": 1,
+  "id": "uk.ewancroft.inkwell.drafts",
+  "defs": {
+    "main": {
+      "type": "space",
+      "description": "An account's private Inkwell drafts.",
+      "title": "Inkwell drafts",
+      "key": "literal:self",
+      "collections": ["uk.ewancroft.inkwell.draft"]
+    }
+  }
+}

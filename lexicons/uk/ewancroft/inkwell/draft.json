@@ -1,0 +1,47 @@
+{
+  "lexicon": 1,
+  "id": "uk.ewancroft.inkwell.draft",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "An unpublished Standard.site document being written. Private: kept only in a uk.ewancroft.inkwell.drafts space, never in a public repository. Text and metadata only, no blobs.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["markdown", "savedAt"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "path": { "type": "string" },
+          "format": { "type": "string", "description": "The content format chosen for publishing." },
+          "markdown": { "type": "string", "description": "The body as written." },
+          "publication": { "type": "string", "format": "at-uri" },
+          "editingDocument": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The published document this draft edits; absent for a new document."
+          },
+          "editingDocumentRevision": {
+            "type": "string",
+            "format": "cid",
+            "description": "The CID of editingDocument when the draft was started, to detect later changes."
+          },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "contributors": { "type": "array", "items": { "type": "ref", "ref": "#contributor" } },
+          "bskyPost": { "type": "string", "format": "at-uri" },
+          "selfLabels": { "type": "array", "items": { "type": "string" } },
+          "savedAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    },
+    "contributor": {
+      "type": "object",
+      "required": ["did"],
+      "properties": {
+        "did": { "type": "string", "format": "did" },
+        "role": { "type": "string" },
+        "displayName": { "type": "string" }
+      }
+    }
+  }
+}
