@@ -61,4 +61,13 @@ class DraftSyncTest {
         assertEquals(SpacesSupport.UNSUPPORTED, DraftSync.support(404))
         assertEquals(SpacesSupport.UNKNOWN, DraftSync.support(503))
     }
+
+    @Test
+    fun imagesFromOtherDevicesAreFound() {
+        val cid = "bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy"
+        val markdown = "text ![a](https://pds.example/xrpc/com.atproto.sync.getBlob?cid=$cid)"
+        assertEquals(setOf(cid), DraftSync.missingImages(markdown, emptyList()))
+        assertEquals(emptySet(), DraftSync.missingImages(markdown, listOf(cid)))
+        assertEquals(emptySet(), DraftSync.missingImages("no images", emptyList()))
+    }
 }

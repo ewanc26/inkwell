@@ -67,4 +67,17 @@ object DraftSync {
             else -> DraftSyncAction.CONFLICT
         }
     }
+
+    /** A synced draft that has not been typed into for this long is uploaded. */
+    const val UPLOAD_DELAY_MS: Long = 60_000L
+
+    private val blobCid = Regex("baf[a-z2-7]{50,}")
+
+    /**
+     * Image CIDs [markdown] refers to that this device did not upload. Images are
+     * not synced, so a draft from another device may point at ones that do not
+     * exist here; publishing it would leave them broken.
+     */
+    fun missingImages(markdown: String, knownBlobKeys: Collection<String>): Set<String> =
+        blobCid.findAll(markdown).map { it.value }.filterNot { it in knownBlobKeys }.toSet()
 }
