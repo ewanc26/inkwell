@@ -54,4 +54,8 @@ data class WriterUiState(
     val showDraftBanner: Boolean = false,
     /** A saved draft for the document being edited whose base revision no longer matches the PDS. */
     val draftConflict: WriterDraftSchema? = null,
+    /** Draft sync is turned on for this account. */
+    val draftSyncEnabled: Boolean = false,
+    /** Images the current draft refers to that this device does not have. */
+    val missingDraftImages: Int = 0,
 )

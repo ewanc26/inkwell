@@ -1,5 +1,9 @@
 package uk.ewancroft.inkwell.ui.writer
 
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import uk.ewancroft.inkwell.data.draft.DraftSyncStatus
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -149,6 +153,20 @@ fun WriterScreen(
         viewModel.loadPublications()
     }
 
+    val draftSyncStatus by viewModel.draftSyncStatus.collectAsState()
+    LaunchedEffect(draftSyncStatus) { viewModel.onDraftSyncStatus(draftSyncStatus) }
+    LaunchedEffect(Unit) {
+        viewModel.draftSyncAuthorizationUrls.collect { url ->
+            CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, Uri.parse(url))
+        }
+    }
+    if (draftSyncStatus is DraftSyncStatus.Choose) {
+        WriterDraftSyncChoiceDialog(
+            onKeepThisDevice = { viewModel.resolveDraftSync(keepThisDevice = true) },
+            onKeepOther = { viewModel.resolveDraftSync(keepThisDevice = false) },
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -178,6 +196,14 @@ fun WriterScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            WriterDraftSyncCard(
+                enabled = uiState.draftSyncEnabled,
+                status = draftSyncStatus,
+                missingImages = uiState.missingDraftImages,
+                onToggle = viewModel::setDraftSync,
+                onReconnect = viewModel::reconnectDraftSync,
+                onRetry = viewModel::retryDraftSync,
+            )
             if (uiState.isLoadingPublications) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()

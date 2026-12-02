@@ -445,4 +445,23 @@
     <string name="settings_accessibility_override_note">Ces réglages s\'ajoutent à la taille de police et aux paramètres d\'accessibilité de votre appareil, et sont toujours gratuits.</string>
     <string name="settings_appearance_override_note">Les personnalisations s\'appliquent partout, y compris dans les publications qui définissent leur propre thème. Gratuit — si vous les trouvez utiles, un pourboire (À propos → Soutenir) aide à financer le développement continu.</string>
     <string name="settings_offline_sync_note">Les recommandations, abonnements et commentaires enregistrés hors ligne se synchronisent automatiquement à la reconnexion. Ils restent associés au compte qui les a créés.</string>
+    <string name="writer_draft_sync_title">Synchroniser les brouillons</string>
+    <string name="writer_draft_sync_explainer">Conserve le texte de ce brouillon dans un espace privé sur votre PDS, pour continuer à écrire sur un autre appareil. Les images restent sur cet appareil. L’opérateur de votre PDS peut le lire.</string>
+    <string name="writer_draft_sync_working">Synchronisation…</string>
+    <string name="writer_draft_sync_synced">Brouillon synchronisé.</string>
+    <string name="writer_draft_sync_needs_permission">Inkwell n’a plus l’autorisation de synchroniser les brouillons.</string>
+    <string name="writer_draft_sync_reconnect">Se reconnecter</string>
+    <string name="writer_draft_sync_unsupported">Votre PDS ne prend pas en charge les espaces privés : les brouillons ne peuvent pas être synchronisés.</string>
+    <string name="writer_draft_sync_too_large">Ce brouillon est trop volumineux pour être synchronisé. Il reste enregistré sur cet appareil.</string>
+    <string name="writer_draft_sync_unavailable">Impossible de joindre votre PDS. Votre brouillon reste enregistré sur cet appareil.</string>
+    <string name="writer_draft_sync_retry">Réessayer</string>
+    <string name="writer_draft_sync_choose_title">Quel brouillon voulez-vous ?</string>
+    <string name="writer_draft_sync_choose_body">Cet appareil et un autre ont des versions différentes de votre brouillon. Celle que vous ne gardez pas sera remplacée.</string>
+    <string name="writer_draft_sync_keep_this">Garder celle de cet appareil</string>
+    <string name="writer_draft_sync_keep_other">Utiliser celle de l’autre appareil</string>
+    <plurals name="writer_draft_sync_missing_images">
+        <item quantity="one">%d image de ce brouillon se trouve sur un autre appareil et n’apparaîtra pas ici.</item>
+        <item quantity="other">%d images de ce brouillon se trouvent sur un autre appareil et n’apparaîtront pas ici.</item>
+        <item quantity="many">%d images de ce brouillon se trouvent sur un autre appareil et n’apparaîtront pas ici.</item>
+    </plurals>
 </resources>

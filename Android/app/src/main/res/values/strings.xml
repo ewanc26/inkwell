@@ -442,4 +442,22 @@
     <string name="settings_accessibility_override_note">These apply on top of your device\'s own font size and accessibility settings, and are always free.</string>
     <string name="settings_appearance_override_note">Overrides apply everywhere, including publications that set their own theme. Free — if you find it useful, a tip (About → Support) helps keep Inkwell going.</string>
     <string name="settings_offline_sync_note">Recommendations, subscriptions, and comments saved while offline sync automatically when you reconnect. They stay attached to the account that made them.</string>
+    <string name="writer_draft_sync_title">Sync drafts</string>
+    <string name="writer_draft_sync_explainer">Keep this draft’s text in a private space on your PDS, to carry on writing on another device. Images stay on this device. Your PDS operator can read it.</string>
+    <string name="writer_draft_sync_working">Syncing…</string>
+    <string name="writer_draft_sync_synced">Draft synced.</string>
+    <string name="writer_draft_sync_needs_permission">Inkwell no longer has permission to sync drafts.</string>
+    <string name="writer_draft_sync_reconnect">Sign in again</string>
+    <string name="writer_draft_sync_unsupported">Your PDS doesn’t support private spaces, so drafts can’t be synced.</string>
+    <string name="writer_draft_sync_too_large">This draft is too large to sync. It is still saved on this device.</string>
+    <string name="writer_draft_sync_unavailable">Couldn’t reach your PDS. Your draft is still saved on this device.</string>
+    <string name="writer_draft_sync_retry">Try again</string>
+    <string name="writer_draft_sync_choose_title">Which draft do you want?</string>
+    <string name="writer_draft_sync_choose_body">This device and another one have different versions of your draft. The one you don’t keep is replaced.</string>
+    <string name="writer_draft_sync_keep_this">Keep this device’s</string>
+    <string name="writer_draft_sync_keep_other">Use the other device’s</string>
+    <plurals name="writer_draft_sync_missing_images">
+        <item quantity="one">One image in this draft is on another device and won’t appear here.</item>
+        <item quantity="other">%d images in this draft are on another device and won’t appear here.</item>
+    </plurals>
 </resources>

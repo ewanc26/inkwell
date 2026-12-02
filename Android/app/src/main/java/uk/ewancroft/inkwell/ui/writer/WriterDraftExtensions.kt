@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import uk.ewancroft.inkwell.shared.draft.DraftSync
 import uk.ewancroft.inkwell.shared.draft.WriterDraftPolicy
 import uk.ewancroft.inkwell.shared.draft.WriterDraftSchema
 
@@ -60,6 +61,7 @@ internal fun WriterViewModel.restoreDraftAndStartAutosave() {
     viewModelScope.launch {
         val did = pdsRepository.getSession()?.did?.takeIf(String::isNotBlank) ?: return@launch
         accountDid = did
+        syncDraftBeforeRestore(did)
         val draft = draftStore.load(did)
         val editingUri = draft?.editingDocumentUri
         when {
@@ -91,6 +93,7 @@ private fun WriterViewModel.startDraftAutosave(did: String) {
                         draftWritten = true
                     }
                 }
+                draftSync.scheduleUpload(did)
             }
     }
 }
@@ -110,6 +113,7 @@ internal fun WriterViewModel.applyDraft(draft: WriterDraftSchema) {
         draftRestored = true,
         showDraftBanner = true,
         draftConflict = null,
+        missingDraftImages = DraftSync.missingImages(draft.markdown, draft.uploadedBlobKeys).size,
     )
     setMetadata(draft.toMetadata())
     publication?.let(::selectPublication)
@@ -126,7 +130,10 @@ internal fun WriterViewModel.onDraftPublished() {
     markDraftSettled()
     uiStateInternal.value = uiStateInternal.value.copy(draftRestored = false, showDraftBanner = false)
     val did = accountDid ?: return
-    viewModelScope.launch { draftStore.clear(did) }
+    viewModelScope.launch {
+        draftStore.clear(did)
+        draftSync.scheduleUpload(did)
+    }
 }
 
 /**

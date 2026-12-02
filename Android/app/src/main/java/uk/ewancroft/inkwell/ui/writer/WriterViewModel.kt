@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import uk.ewancroft.inkwell.data.draft.DraftSyncController
 import uk.ewancroft.inkwell.data.draft.WriterDraftStore
 import uk.ewancroft.inkwell.data.model.atproto.PublicationRecord
 import uk.ewancroft.inkwell.shared.draft.WriterDraftSchema
@@ -32,6 +33,7 @@ class WriterViewModel @Inject constructor(
     @ApplicationContext internal val context: Context,
     internal val savedStateHandle: SavedStateHandle,
     internal val draftStore: WriterDraftStore,
+    internal val draftSync: DraftSyncController,
 ) : ViewModel() {
 
     internal val uiStateInternal = MutableStateFlow(WriterUiState())
