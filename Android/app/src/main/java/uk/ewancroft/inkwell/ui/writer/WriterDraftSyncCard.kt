@@ -18,7 +18,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import uk.ewancroft.inkwell.R
-import uk.ewancroft.inkwell.data.draft.DraftSyncStatus
+import uk.ewancroft.inkwell.data.draft.DraftSyncUiStatus
+import uk.ewancroft.inkwell.shared.draft.DraftSyncStatus
 
 /**
  * The draft sync switch, what sync is doing, and the one action that fixes it
@@ -28,7 +29,7 @@ import uk.ewancroft.inkwell.data.draft.DraftSyncStatus
 @Composable
 fun WriterDraftSyncCard(
     enabled: Boolean,
-    status: DraftSyncStatus,
+    status: DraftSyncUiStatus,
     missingImages: Int,
     onToggle: (Boolean) -> Unit,
     onReconnect: () -> Unit,
@@ -47,9 +48,10 @@ fun WriterDraftSyncCard(
                 }
                 Switch(checked = enabled, onCheckedChange = onToggle)
             }
-            val message = when (status) {
+            val settled = (status as? DraftSyncUiStatus.Settled)?.status
+            val message = when (settled) {
+                null -> R.string.writer_draft_sync_working
                 DraftSyncStatus.Off, is DraftSyncStatus.Choose -> null
-                DraftSyncStatus.Working -> R.string.writer_draft_sync_working
                 DraftSyncStatus.Synced -> R.string.writer_draft_sync_synced
                 DraftSyncStatus.NeedsPermission -> R.string.writer_draft_sync_needs_permission
                 DraftSyncStatus.Unsupported -> R.string.writer_draft_sync_unsupported
@@ -59,7 +61,7 @@ fun WriterDraftSyncCard(
             message?.let {
                 Text(stringResource(it), style = MaterialTheme.typography.bodySmall)
             }
-            when (status) {
+            when (settled) {
                 DraftSyncStatus.NeedsPermission -> TextButton(onClick = onReconnect) {
                     Text(stringResource(R.string.writer_draft_sync_reconnect))
                 }

@@ -3,7 +3,8 @@ package uk.ewancroft.inkwell.ui.writer
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import uk.ewancroft.inkwell.data.draft.DraftSyncStatus
+import uk.ewancroft.inkwell.data.draft.DraftSyncUiStatus
+import uk.ewancroft.inkwell.shared.draft.DraftSyncStatus
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -160,7 +161,7 @@ fun WriterScreen(
             CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, Uri.parse(url))
         }
     }
-    if (draftSyncStatus is DraftSyncStatus.Choose) {
+    if ((draftSyncStatus as? DraftSyncUiStatus.Settled)?.status is DraftSyncStatus.Choose) {
         WriterDraftSyncChoiceDialog(
             onKeepThisDevice = { viewModel.resolveDraftSync(keepThisDevice = true) },
             onKeepOther = { viewModel.resolveDraftSync(keepThisDevice = false) },
