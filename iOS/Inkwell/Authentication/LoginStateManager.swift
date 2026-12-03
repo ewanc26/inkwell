@@ -104,8 +104,12 @@ final class LoginStateManager {
     /// (`atproto.com/specs/permission`) and are assembled by
     /// ``InkwellOAuthScopes``, which documents the Standard.site
     /// permission-set decision and the client-metadata superset rule.
-    var appCredentials: AppCredentials {
-        let rawScopes = InkwellOAuthScopes.requested()
+    var appCredentials: AppCredentials { appCredentials(adding: []) }
+
+    /// The credentials with `extraScopes` requested on top of the usual ones,
+    /// for a feature the user has just turned on.
+    func appCredentials(adding extraScopes: [String]) -> AppCredentials {
+        let rawScopes = InkwellOAuthScopes.requested() + extraScopes
         return AppCredentials(
             clientId: "https://inkwell.ewancroft.uk/client-metadata.json",
             clientPassword: "",
