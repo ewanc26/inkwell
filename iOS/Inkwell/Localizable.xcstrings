@@ -3671,6 +3671,156 @@
           }
         }
       }
+    },
+    "Sync drafts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Sync drafts"
+          }
+        }
+      }
+    },
+    "^[%lld image](inflect: true) in this draft is on another device and won’t appear here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "^[%lld image](inflect: true) in this draft is on another device and won’t appear here."
+          }
+        }
+      }
+    },
+    "Keeps this draft’s text in a private space on your PDS, to carry on writing on another device. Images stay on this device. Your PDS operator can read it.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Keeps this draft’s text in a private space on your PDS, to carry on writing on another device. Images stay on this device. Your PDS operator can read it."
+          }
+        }
+      }
+    },
+    "Syncing…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Syncing…"
+          }
+        }
+      }
+    },
+    "Draft synced.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Draft synced."
+          }
+        }
+      }
+    },
+    "Inkwell no longer has permission to sync drafts.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Inkwell no longer has permission to sync drafts."
+          }
+        }
+      }
+    },
+    "Sign in again": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Sign in again"
+          }
+        }
+      }
+    },
+    "Your PDS doesn’t support private spaces, so drafts can’t be synced.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Your PDS doesn’t support private spaces, so drafts can’t be synced."
+          }
+        }
+      }
+    },
+    "This draft is too large to sync. It is still saved on this device.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "This draft is too large to sync. It is still saved on this device."
+          }
+        }
+      }
+    },
+    "Couldn’t reach your PDS. Your draft is still saved on this device.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Couldn’t reach your PDS. Your draft is still saved on this device."
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "Which draft do you want?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Which draft do you want?"
+          }
+        }
+      }
+    },
+    "Keep this device’s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Keep this device’s"
+          }
+        }
+      }
+    },
+    "Use the other device’s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Use the other device’s"
+          }
+        }
+      }
+    },
+    "This device and another one have different versions of your draft. The one you don’t keep is replaced.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "This device and another one have different versions of your draft. The one you don’t keep is replaced."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
