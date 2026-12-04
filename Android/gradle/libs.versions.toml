@@ -3,7 +3,7 @@ agp = "9.5.2"
 kotlin = "2.4.21"
 android-lint = "32.5.2"
 
-atproto-kotlin = "9.6.0"
+atproto-kotlin = "10.2.0"
 
 compose-bom = "2025.06.00"
 
