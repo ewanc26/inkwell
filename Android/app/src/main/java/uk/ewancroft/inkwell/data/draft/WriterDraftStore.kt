@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
+import uk.ewancroft.inkwell.shared.draft.DraftLocalStore
 import uk.ewancroft.inkwell.shared.draft.WriterDraftCodec
 import uk.ewancroft.inkwell.shared.draft.WriterDraftPolicy
 import uk.ewancroft.inkwell.shared.draft.WriterDraftSchema
@@ -32,11 +33,11 @@ private val Context.writerDraftDataStore: DataStore<Preferences> by preferencesD
 class WriterDraftStore(
     private val dataStore: DataStore<Preferences>,
     private val nowMs: () -> Long = System::currentTimeMillis,
-) {
+) : DraftLocalStore {
     @Inject
     constructor(@ApplicationContext context: Context) : this(context.writerDraftDataStore)
 
-    suspend fun save(draft: WriterDraftSchema) {
+    override suspend fun save(draft: WriterDraftSchema) {
         dataStore.edit { it[keyFor(draft.accountDid)] = WriterDraftCodec.encode(draft) }
     }
 
@@ -47,7 +48,7 @@ class WriterDraftStore(
      * left to fail the same way on every launch. A read failure returns null
      * but leaves storage alone: an unreadable file is not proof the draft is gone.
      */
-    suspend fun load(accountDid: String): WriterDraftSchema? {
+    override suspend fun load(accountDid: String): WriterDraftSchema? {
         val raw = try {
             dataStore.data.first()[keyFor(accountDid)]
         } catch (_: IOException) {
@@ -61,7 +62,7 @@ class WriterDraftStore(
         return draft
     }
 
-    suspend fun clear(accountDid: String) {
+    override suspend fun clear(accountDid: String) {
         try {
             dataStore.edit { it.remove(keyFor(accountDid)) }
         } catch (_: IOException) {

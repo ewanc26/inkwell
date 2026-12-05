@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import uk.ewancroft.inkwell.data.draft.DraftSyncStatus
+import uk.ewancroft.inkwell.data.draft.DraftSyncUiStatus
 
 /** How long opening the Writer waits for the synced draft before going on without it. */
 private const val RESTORE_SYNC_TIMEOUT_MS = 8_000L
@@ -22,7 +22,7 @@ internal suspend fun WriterViewModel.syncDraftBeforeRestore(did: String) {
 }
 
 /** What draft sync is doing, for the Writer to show. */
-val WriterViewModel.draftSyncStatus: StateFlow<DraftSyncStatus>
+val WriterViewModel.draftSyncStatus: StateFlow<DraftSyncUiStatus>
     get() = draftSync.status
 
 /** Authorization pages the draft-sync sign-in needs opened. */
@@ -43,7 +43,7 @@ fun WriterViewModel.setDraftSync(enabled: Boolean) {
 }
 
 /** Called when draft sync reports a change, so the switch follows it. */
-internal fun WriterViewModel.onDraftSyncStatus(status: DraftSyncStatus) {
+internal fun WriterViewModel.onDraftSyncStatus(status: DraftSyncUiStatus) {
     val did = accountDid ?: return
     viewModelScope.launch {
         val enabled = draftSync.isEnabled(did)

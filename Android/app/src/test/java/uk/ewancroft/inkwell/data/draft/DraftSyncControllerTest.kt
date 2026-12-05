@@ -16,6 +16,8 @@ import uk.ewancroft.inkwell.shared.draft.DraftRemote
 import uk.ewancroft.inkwell.shared.draft.DraftResponse
 import uk.ewancroft.inkwell.shared.draft.DraftTransport
 import uk.ewancroft.inkwell.shared.draft.WriterDraftSchema
+import uk.ewancroft.inkwell.shared.draft.DraftSyncEngine
+import uk.ewancroft.inkwell.shared.draft.DraftSyncStatus
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,6 +55,8 @@ class DraftSyncControllerTest {
         val record: DraftRecord? get() = stored?.let(DraftRecordCodec::decode)
     }
 
+    private fun DraftSyncController.settled() = (status.value as DraftSyncUiStatus.Settled).status
+
     private fun dataStore(name: String) = PreferenceDataStoreFactory.create(
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
     ) { File(folder.root, "$name.preferences_pb") }
@@ -60,7 +64,7 @@ class DraftSyncControllerTest {
     private inner class Device(val pds: Pds, name: String) {
         val store = WriterDraftStore(dataStore("$name-drafts"))
         val settings = DraftSyncSettings(dataStore("$name-sync"))
-        val sync = DraftSyncController(store, settings, { DraftRemote(pds, it) }, uploadDelayMs = 0)
+        val sync = DraftSyncController(settings, DraftSyncEngine(store, settings) { DraftRemote(pds, it) }, uploadDelayMs = 0)
 
         suspend fun write(text: String, at: String) =
             store.save(WriterDraftSchema(accountDid = did, publicationUri = "", markdown = text, savedAt = at))
@@ -79,7 +83,7 @@ class DraftSyncControllerTest {
         val phone = Device(pds, "phone")
         phone.write("secret", t1)
         phone.sync.sync(did, allowDownload = true)
-        assertEquals(DraftSyncStatus.Off, phone.sync.status.value)
+        assertEquals(DraftSyncStatus.Off, phone.sync.settled())
         assertEquals(0, pds.writes)
     }
 
@@ -116,7 +120,7 @@ class DraftSyncControllerTest {
         phone.sync.sync(did, allowDownload = false)
         tablet.write("tablet edit", t3)
         tablet.sync.sync(did, allowDownload = true)
-        val choice = tablet.sync.status.value
+        val choice = tablet.sync.settled()
         assertTrue(choice is DraftSyncStatus.Choose)
         assertEquals("phone edit", choice.remote.markdown)
         assertEquals("tablet edit", tablet.text())
@@ -159,7 +163,7 @@ class DraftSyncControllerTest {
         phone.settings.setEnabled(did, true)
         pds.offline = true
         phone.sync.sync(did, allowDownload = true)
-        assertEquals(DraftSyncStatus.Unavailable, phone.sync.status.value)
+        assertEquals(DraftSyncStatus.Unavailable, phone.sync.settled())
         assertEquals("written offline", phone.text())
         pds.offline = false
         phone.sync.sync(did, allowDownload = true)

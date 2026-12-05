@@ -24,6 +24,15 @@ extension LoginStateManager {
     /// - Parameter handle: The AT Protocol handle (e.g. `alice.bsky.social`).
     /// - Returns: `true` if authentication succeeded.
     func signIn(handle: String) async -> Bool {
+        await signIn(handle: handle, extraScopes: [])
+    }
+
+    /// Signs in, asking for `extraScopes` too. With extra scopes this is a
+    /// re-authorization of the account already signed in, so a failure leaves
+    /// that session as it was instead of signing out.
+    func signIn(handle: String, extraScopes: [String]) async -> Bool {
+        let credentials = appCredentials(adding: extraScopes)
+        let reauthorizing = !extraScopes.isEmpty
         let trimmed = handle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             errorMessage = "Enter your handle."
@@ -118,7 +127,7 @@ extension LoginStateManager {
             func makeAuth() -> (Authenticator, TokenHandling) {
                 let handling = makeTokenHandling()
                 let config = Authenticator.Configuration(
-                    appCredentials: appCredentials,
+                    appCredentials: credentials,
                     loginStorage: makeLoginStorage(),
                     tokenHandling: handling,
                     mode: .manualOnly
@@ -146,7 +155,7 @@ extension LoginStateManager {
 
             // 6. Rebuild Authenticator in automatic mode for subsequent requests
             let autoConfig = Authenticator.Configuration(
-                appCredentials: appCredentials,
+                appCredentials: credentials,
                 loginStorage: makeLoginStorage(),
                 tokenHandling: tokenHandling,
                 mode: .automatic
@@ -196,12 +205,12 @@ extension LoginStateManager {
             logger.error("[SignIn] DecodingError: \(detail)")
             logger.error("[SignIn] The token endpoint returned a response that doesn't match the expected format. This usually means the PDS rejected the token request. Check that https://inkwell.ewancroft.uk/client-metadata.json is publicly accessible and returns valid JSON with the correct client_id, redirect_uris, and grant_types.")
             errorMessage = "Your PDS rejected the token exchange. Make sure it supports AT Protocol OAuth and that https://inkwell.ewancroft.uk/client-metadata.json is publicly accessible."
-            clearSession()
+            if !reauthorizing { clearSession() }
             return false
         } catch {
             logger.error("[SignIn] error: \(type(of: error)) — \(error.localizedDescription)")
             errorMessage = error.localizedDescription
-            clearSession()
+            if !reauthorizing { clearSession() }
             return false
         }
     }

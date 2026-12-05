@@ -12,46 +12,30 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import uk.ewancroft.inkwell.shared.draft.DraftRecord
-import uk.ewancroft.inkwell.shared.draft.DraftRecordCodec
 import uk.ewancroft.inkwell.shared.draft.DraftRemote
-import uk.ewancroft.inkwell.shared.draft.DraftResult
 import uk.ewancroft.inkwell.shared.draft.DraftSync
-import uk.ewancroft.inkwell.shared.draft.DraftSyncAction
-import uk.ewancroft.inkwell.shared.draft.DraftSyncFailure
+import uk.ewancroft.inkwell.shared.draft.DraftSyncEngine
+import uk.ewancroft.inkwell.shared.draft.DraftSyncStatus
 import uk.ewancroft.inkwell.shared.draft.SpacesSupport
 import uk.ewancroft.inkwell.shared.draft.WriterDraftSchema
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** What draft sync is doing for the signed-in account. */
-sealed interface DraftSyncStatus {
-    data object Off : DraftSyncStatus
-    data object Working : DraftSyncStatus
-    data object Synced : DraftSyncStatus
-
-    /** Sign in again to grant the draft space permission. */
-    data object NeedsPermission : DraftSyncStatus
-    data object Unsupported : DraftSyncStatus
-    data object TooLarge : DraftSyncStatus
-
-    /** Offline or the PDS failed. The next sync tries again. */
-    data object Unavailable : DraftSyncStatus
-
-    /** The other copy changed; the writer chooses which to keep. */
-    data class Choose(val remote: DraftRecord) : DraftSyncStatus
+/** What the Writer shows: the shared status, plus a step in progress. */
+sealed interface DraftSyncUiStatus {
+    data object Working : DraftSyncUiStatus
+    data class Settled(val status: DraftSyncStatus) : DraftSyncUiStatus
 }
 
 /**
- * Keeps the Writer's one local draft and the account's synced draft in step,
- * following the shared [DraftSync] rules. It never overwrites a draft the
- * writer has not chosen to replace.
+ * Android's side of draft sync: runs the shared [DraftSyncEngine] one step at a
+ * time, delays uploads until the writer pauses, and signs in again for the
+ * permission. The rules themselves are shared with iOS.
  */
 @Singleton
 class DraftSyncController(
-    private val store: WriterDraftStore,
     private val settings: DraftSyncSettings,
-    private val remote: (did: String) -> DraftRemote,
+    private val engine: DraftSyncEngine,
     private val uploadDelayMs: Long = DraftSync.UPLOAD_DELAY_MS,
 ) {
     @Inject
@@ -60,7 +44,7 @@ class DraftSyncController(
         store: WriterDraftStore,
         settings: DraftSyncSettings,
         authorizer: DraftSyncAuthorizer,
-    ) : this(store, settings, { did -> DraftRemote(AndroidDraftTransport(oauth), did) }) {
+    ) : this(settings, DraftSyncEngine(store, settings) { did -> DraftRemote(AndroidDraftTransport(oauth), did) }) {
         this.authorizer = authorizer
     }
 
@@ -71,38 +55,30 @@ class DraftSyncController(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
     private var pendingUpload: Job? = null
-    private val statusFlow = MutableStateFlow<DraftSyncStatus>(DraftSyncStatus.Off)
+    private val statusFlow = MutableStateFlow<DraftSyncUiStatus>(DraftSyncUiStatus.Settled(DraftSyncStatus.Off))
 
-    val status: StateFlow<DraftSyncStatus> = statusFlow.asStateFlow()
+    val status: StateFlow<DraftSyncUiStatus> = statusFlow.asStateFlow()
 
     suspend fun isEnabled(did: String) = settings.isEnabled(did)
 
-    /**
-     * Turns sync on: checks the PDS can do it, then signs in again with the
-     * extra permission. [onSignedIn] finishes the job once the callback lands.
-     */
+    /** Checks the PDS can do it, then signs in again with the extra permission. */
     suspend fun requestEnable() {
         val authorizer = authorizer ?: return
         when (authorizer.support()) {
-            SpacesSupport.UNSUPPORTED -> statusFlow.value = DraftSyncStatus.Unsupported
-            SpacesSupport.UNKNOWN -> statusFlow.value = DraftSyncStatus.Unavailable
+            SpacesSupport.UNSUPPORTED -> settle(DraftSyncStatus.Unsupported)
+            SpacesSupport.UNKNOWN -> settle(DraftSyncStatus.Unavailable)
             SpacesSupport.SUPPORTED -> runCatching { authorizer.begin() }
-                .onFailure { statusFlow.value = DraftSyncStatus.Unavailable }
+                .onFailure { settle(DraftSyncStatus.Unavailable) }
         }
     }
 
     /** The draft-sync sign-in finished. */
-    suspend fun onSignedIn(did: String) {
-        settings.setEnabled(did, true)
-        sync(did, allowDownload = false)
-    }
+    suspend fun onSignedIn(did: String) = step { engine.enable(did) }
 
     /** Turns sync off. Drafts already on the PDS stay there. */
     suspend fun disable(did: String) {
         pendingUpload?.cancel()
-        settings.setEnabled(did, false)
-        settings.setLastSynced(did, null)
-        statusFlow.value = DraftSyncStatus.Off
+        step { engine.disable(did) }
     }
 
     /** Uploads the latest local change after the writer pauses. */
@@ -114,86 +90,28 @@ class DraftSyncController(
         }
     }
 
-    /**
-     * Brings both sides into step. With [allowDownload], a newer synced draft
-     * replaces an unchanged local one, which is right before the editor shows
-     * anything; otherwise it is offered as a choice.
-     */
-    suspend fun sync(did: String, allowDownload: Boolean): Unit = lock.withLock {
-        if (!settings.isEnabled(did)) {
-            statusFlow.value = DraftSyncStatus.Off
-            return
-        }
-        statusFlow.value = DraftSyncStatus.Working
-        val remote = when (val fetched = remote(did).fetch()) {
-            is DraftResult.Success -> fetched.value
-            is DraftResult.Failure -> return fail(fetched.reason)
-        }
-        val local = store.load(did)
-        when (DraftSync.plan(local, remote, settings.lastSynced(did))) {
-            DraftSyncAction.NONE -> agreed(did, remote?.savedAt ?: local?.savedAt)
-            DraftSyncAction.UPLOAD -> upload(did, requireNotNull(local))
-            DraftSyncAction.DELETE_REMOTE -> when (val deleted = remote(did).delete()) {
-                is DraftResult.Success -> agreed(did, null)
-                is DraftResult.Failure -> fail(deleted.reason)
-            }
-            DraftSyncAction.DELETE_LOCAL -> {
-                store.clear(did)
-                agreed(did, null)
-            }
-            DraftSyncAction.DOWNLOAD -> if (allowDownload) {
-                take(did, requireNotNull(remote))
-            } else {
-                statusFlow.value = DraftSyncStatus.Choose(requireNotNull(remote))
-            }
-            DraftSyncAction.CONFLICT -> statusFlow.value = DraftSyncStatus.Choose(requireNotNull(remote))
-        }
-    }
+    suspend fun sync(did: String, allowDownload: Boolean) = step { engine.sync(did, allowDownload) }
 
-    /** The writer kept this device's draft: it replaces the synced one. */
-    suspend fun keepLocal(did: String): Unit = lock.withLock {
-        val local = store.load(did)
-        if (local == null) {
-            when (val deleted = remote(did).delete()) {
-                is DraftResult.Success -> agreed(did, null)
-                is DraftResult.Failure -> fail(deleted.reason)
-            }
-        } else {
-            upload(did, local)
-        }
-    }
+    /** The writer kept this device's draft. */
+    suspend fun keepLocal(did: String) = step { engine.keepLocal(did) }
 
     /** The writer took the synced draft. Returns it for the editor to show. */
-    suspend fun keepRemote(did: String): WriterDraftSchema? = lock.withLock {
-        val choice = statusFlow.value as? DraftSyncStatus.Choose ?: return null
-        take(did, choice.remote)
-    }
-
-    private suspend fun take(did: String, remote: DraftRecord): WriterDraftSchema {
-        val draft = DraftRecordCodec.toDraft(remote, did, store.load(did))
-        store.save(draft)
-        agreed(did, remote.savedAt)
-        return draft
-    }
-
-    private suspend fun upload(did: String, local: WriterDraftSchema) {
-        when (val pushed = remote(did).push(DraftRecordCodec.fromDraft(local))) {
-            is DraftResult.Success -> agreed(did, local.savedAt)
-            is DraftResult.Failure -> fail(pushed.reason)
+    suspend fun keepRemote(did: String): WriterDraftSchema? {
+        val choice = (statusFlow.value as? DraftSyncUiStatus.Settled)?.status as? DraftSyncStatus.Choose ?: return null
+        var taken: WriterDraftSchema? = null
+        step {
+            taken = engine.keepRemote(did, choice.remote)
+            DraftSyncStatus.Synced
         }
+        return taken
     }
 
-    private suspend fun agreed(did: String, savedAt: String?) {
-        settings.setLastSynced(did, savedAt)
-        statusFlow.value = DraftSyncStatus.Synced
+    private suspend fun step(block: suspend () -> DraftSyncStatus) = lock.withLock {
+        statusFlow.value = DraftSyncUiStatus.Working
+        settle(block())
     }
 
-    private fun fail(reason: DraftSyncFailure) {
-        statusFlow.value = when (reason) {
-            DraftSyncFailure.NEEDS_PERMISSION -> DraftSyncStatus.NeedsPermission
-            DraftSyncFailure.UNSUPPORTED -> DraftSyncStatus.Unsupported
-            DraftSyncFailure.TOO_LARGE -> DraftSyncStatus.TooLarge
-            DraftSyncFailure.UNAVAILABLE -> DraftSyncStatus.Unavailable
-        }
+    private fun settle(status: DraftSyncStatus) {
+        statusFlow.value = DraftSyncUiStatus.Settled(status)
     }
 }
