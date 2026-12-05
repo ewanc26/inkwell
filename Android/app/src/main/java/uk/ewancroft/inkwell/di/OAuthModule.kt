@@ -18,9 +18,9 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object OAuthModule {
 
-    private const val CLIENT_METADATA_URL =
+    internal const val CLIENT_METADATA_URL =
         "https://inkwell.ewancroft.uk/client-metadata.json"
-    private const val REDIRECT_URI = "uk.ewancroft.inkwell:/callback"
+    internal const val REDIRECT_URI = "uk.ewancroft.inkwell:/callback"
 
     /**
      * The OAuth scope string sent at authorization time.

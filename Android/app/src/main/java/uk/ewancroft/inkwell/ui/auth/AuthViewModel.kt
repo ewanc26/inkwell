@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.kikin81.atproto.oauth.AtOAuth
 import io.github.kikin81.atproto.oauth.OAuthSessionStore
+import uk.ewancroft.inkwell.data.draft.DraftSyncController
 import uk.ewancroft.inkwell.data.remote.InkwellNotificationManager
 import uk.ewancroft.inkwell.data.repository.PdsRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -30,6 +31,7 @@ class AuthViewModel @Inject constructor(
     private val sessionStore: OAuthSessionStore,
     private val notificationManager: InkwellNotificationManager,
     private val pdsRepository: PdsRepository,
+    private val draftSync: DraftSyncController,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Loading)
@@ -75,8 +77,14 @@ class AuthViewModel @Inject constructor(
 
     fun completeLogin(redirectUri: String) {
         viewModelScope.launch {
-            runCatching { oauth.completeLogin(redirectUri) }
+            // The draft-sync sign-in started on its own OAuth instance, which
+            // alone holds that flow's state.
+            val forDraftSync = draftSync.authorizer?.isPending == true
+            runCatching {
+                if (forDraftSync) requireNotNull(draftSync.authorizer).complete(redirectUri) else oauth.completeLogin(redirectUri)
+            }
                 .onSuccess {
+                    if (forDraftSync) sessionStore.load()?.did?.let { draftSync.onSignedIn(it) }
                     val session = sessionStore.load()
                     if (session != null) notificationManager.activateCurrentAccount()
                     if (session != null) {
@@ -92,6 +100,8 @@ class AuthViewModel @Inject constructor(
                 }
                 .onFailure { t ->
                     Log.e(TAG, "completeLogin failed", t)
+                    // The existing session is untouched: stay signed in.
+                    if (forDraftSync) return@onFailure
                     _uiState.value = AuthUiState.LoggedOut(
                         "Couldn't complete sign-in. Please try again.",
                     )
