@@ -95,6 +95,23 @@ final class WriterViewModel {
     /// document changed on the PDS after the draft was based on it.
     var draftConflict = false
     @ObservationIgnored let draftStore: WriterDraftStore
+
+    // Draft sync; see WriterViewModel+DraftSync.swift.
+    var draftSyncEnabled = false
+    var draftSyncState: DraftSyncState = .off
+    /// The synced draft offered when it and this device's differ.
+    var draftSyncChoice: DraftRecord?
+    /// Images the current draft refers to that this device does not have.
+    var missingDraftImages = 0
+    @ObservationIgnored var draftUploadTask: Task<Void, Never>?
+    @ObservationIgnored var draftSyncChain: Task<Void, Never>?
+    @ObservationIgnored lazy var draftSyncEngine = DraftSyncEngine(
+        store: SwiftDraftLocalStore(store: draftStore),
+        preferences: SwiftDraftSyncPreferences(),
+        remote: { [loginStateManager] did in
+            DraftRemote(transport: SwiftDraftTransport(login: loginStateManager), accountDid: did)
+        }
+    )
     @ObservationIgnored var heldConflictDraft: WriterDraft?
     @ObservationIgnored var draftAccountDID: String?
     @ObservationIgnored var draftBaseline: WriterDraft?

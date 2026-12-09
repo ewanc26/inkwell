@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import InkwellShared
 import ATProtoKit
 
 /// Contributor wire shape inside `WriterDraft.metadataContributors`.
@@ -88,6 +89,7 @@ extension WriterViewModel {
         draftBaseline = nil
         draftWritten = false
 
+        await syncDraftBeforeRestore(accountDid: did)
         if let draft = await draftStore.load(accountDid: did) {
             if let uri = draft.editingDocumentUri {
                 // An edit needs the live record (its CID and unmodelled fields);
@@ -147,6 +149,10 @@ extension WriterViewModel {
         }
         coverImagePreview = nil
         restoredBlobKeys = Set(draft.uploadedBlobKeys)
+        missingDraftImages = DraftSync.shared.missingImages(
+            markdown: draft.markdown,
+            knownBlobKeys: draft.uploadedBlobKeys
+        ).count
 
         if let publication = publications.first(where: { $0.uri == draft.publicationUri }) {
             if selectedPublication?.uri != publication.uri { selectedPublication = publication }
@@ -191,6 +197,7 @@ extension WriterViewModel {
                 print("[WriterDraft] Could not autosave draft: \(type(of: error))")
             }
         }
+        scheduleDraftUpload()
     }
 
     /// Sets the content that counts as "nothing to save", e.g. a freshly
@@ -209,7 +216,10 @@ extension WriterViewModel {
         markDraftSettled()
         clearDraftFlags()
         guard let did = draftAccountDID else { return }
-        Task { await draftStore.clear(accountDid: did) }
+        Task {
+            await draftStore.clear(accountDid: did)
+            scheduleDraftUpload()
+        }
     }
 
     /// Throws the restored draft away: an edit reverts to the published

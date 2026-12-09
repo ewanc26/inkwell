@@ -51,6 +51,7 @@ struct WriteView: View {
                     if viewModel.showDraftBanner {
                         WriterDraftBanner(viewModel: viewModel)
                     }
+                    WriterDraftSyncSection(viewModel: viewModel)
 
                     // MARK: - Publication
                     Section {
@@ -295,6 +296,7 @@ struct WriteView: View {
                 }
                 .accountToolbar(showAbout: $viewModel.showAbout)
                 .writerDraftLifecycle(viewModel: viewModel, accountDID: loginStateManager.currentDID)
+                .modifier(WriterDraftSyncChoice(viewModel: viewModel))
                 .alert(
                     "Couldn't Publish",
                     isPresented: Binding(
