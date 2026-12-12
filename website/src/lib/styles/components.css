@@ -11,24 +11,53 @@
 @layer components {
   /* ── Layout shells ─────────────────────────────────────────── */
 
+  /* The gutter is added outside the shell width so page content lines up
+     with the nav and footer, whose padding also sits outside theirs. */
   .site-container,
   .shell-wide {
-    max-width: var(--shell-wide);
+    max-width: calc(var(--shell-wide) + 2 * var(--gutter));
     margin-inline: auto;
-    padding-inline: clamp(var(--space-md), 4vw, var(--space-lg));
+    padding-inline: var(--gutter);
   }
 
   .shell-narrow {
     max-width: var(--shell-narrow);
     margin-inline: auto;
-    padding-inline: clamp(var(--space-md), 4vw, var(--space-lg));
+    padding-inline: var(--gutter);
   }
 
   /* ── Page sections ─────────────────────────────────────────── */
 
   .section {
-    padding-block: clamp(3rem, 7vw, 5.5rem);
+    position: relative;
+    padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  }
+
+  /* The hairline spans the content, not the gutters. */
+  .section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: var(--gutter);
     border-top: 1px solid var(--surface-color);
+  }
+
+  /* Heading beside its content, for sections that are prose or a list
+     rather than a grid. */
+  .section-split {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  @media (min-width: 900px) {
+    .section-split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      gap: var(--space-xl);
+    }
+  }
+
+  .section-split > * > :last-child {
+    margin-bottom: 0;
   }
 
   /* ── Hero wrap ─────────────────────────────────────────────── */
@@ -43,6 +72,68 @@
 
   .hero-mark {
     color: var(--text-950);
+  }
+
+  .hero {
+    display: grid;
+    align-items: center;
+    gap: var(--space-12);
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3.5rem, 7vw, 5.5rem);
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .hero-copy .page-desc {
+    max-width: 34rem;
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-sm);
+  }
+
+  /* Two overlapping phones. Depth comes from overlap and the border;
+     there is no shadow, per DESIGN.md. */
+  .hero-shots {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    width: 100%;
+    max-width: 27rem;
+    margin-inline: auto;
+  }
+
+  .hero-shots img {
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-background-400);
+    border-radius: clamp(20px, 5vw, 30px);
+    background-color: var(--surface-raised);
+  }
+
+  .hero-shot-back {
+    grid-column: 6 / -1;
+  }
+
+  .hero-shot-front {
+    grid-column: 1 / 8;
+    margin-top: 22%;
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
   }
 
   /* ── Page header ───────────────────────────────────────────── */
@@ -65,9 +156,9 @@
   }
 
   .page-title--hero {
-    font-size: clamp(2.8rem, 7.5vw, 5.2rem);
+    font-size: clamp(2.6rem, 5vw, 3.9rem);
     font-weight: 700;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.04em;
     line-height: 1.04;
   }
 
@@ -93,9 +184,10 @@
     text-transform: uppercase;
   }
 
-  .page-meta span + span::before {
+  /* The separator trails its item, so a wrapped line never opens with one. */
+  .page-meta span:not(:last-child)::after {
     content: "\00b7";
-    margin-right: var(--space-md);
+    margin-left: var(--space-md);
     color: var(--color-primary-500);
   }
 
@@ -206,7 +298,7 @@
   /* ── Site navigation ───────────────────────────────────────── */
 
   .nav {
-    padding: 0 clamp(var(--space-md), 4vw, var(--space-lg));
+    padding: 0 var(--gutter);
     border-bottom: 1px solid var(--surface-color);
     background: var(--color-background-50);
     position: sticky;
@@ -342,7 +434,7 @@
 
   .site-footer {
     border-top: 1px solid var(--surface-color);
-    padding: var(--space-lg) clamp(var(--space-md), 4vw, var(--space-lg));
+    padding: var(--space-lg) var(--gutter);
     margin-top: var(--space-lg);
   }
 
@@ -374,7 +466,7 @@
     line-height: 1.6;
     white-space: nowrap;
     margin: 0;
-    color: var(--primary-600);
+    color: var(--color-text-700);
   }
 
   .footer-nav {
@@ -388,7 +480,7 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--control-size);
-    color: var(--primary-600);
+    color: var(--color-text-700);
     text-decoration: none;
     white-space: nowrap;
     padding: var(--space-sm) 0;
@@ -398,7 +490,7 @@
   }
 
   .footer-link:hover {
-    color: var(--color-primary-700);
+    color: var(--color-text-950);
     text-decoration: none;
   }
 
@@ -446,6 +538,10 @@
   }
 
   /* ── Feature cards & callouts ──────────────────────────────── */
+
+  .section-title + .feature-grid {
+    margin-top: var(--space-lg);
+  }
 
   .feature-grid {
     display: grid;
@@ -516,11 +612,17 @@
     text-align: left;
   }
 
+  .callout-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-6);
+  }
+
   /* ── Inkwell-user carousel ─────────────────────────────── */
 
   .user-carousel {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
     gap: var(--space-md);
   }
 
@@ -579,7 +681,7 @@
   }
 
   .callout h2 {
-    font-size: var(--text-lg);
+    font-size: 1.5rem;
     font-weight: 700;
     letter-spacing: -0.035em;
     margin-bottom: var(--space-sm);
@@ -777,7 +879,7 @@
      screens. The gradient fade hints that more items exist off-screen. */
   .screenshot-row {
     display: flex;
-    gap: var(--space-lg);
+    gap: var(--space-6);
     overflow-x: auto;
     padding-bottom: var(--space-md);
     scroll-snap-type: x mandatory;
@@ -802,13 +904,31 @@
   }
 
   .screenshot-fig {
-    flex: 0 0 auto;
+    flex: 0 0 min(56vw, 14rem);
+    margin: 0;
     scroll-snap-align: start;
+  }
+
+  .screenshot-fig img {
+    width: 100%;
+    height: auto;
+  }
+
+  /* Wide enough for all four: fill the shell instead of scrolling. */
+  @media (min-width: 900px) {
+    .screenshot-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow: visible;
+      padding-bottom: 0;
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
   }
 
   .screenshot-frame {
     border: 1px solid var(--surface-color);
-    border-radius: 16px;
+    border-radius: var(--radius-xl);
     background-color: var(--surface-raised);
     transition:
       border-color var(--duration-fast) var(--ease-out-quart),
@@ -860,7 +980,7 @@
   .prose {
     max-width: var(--measure-prose);
     text-wrap: pretty;
-    color: var(--text-600);
+    color: var(--color-text-900);
   }
 
   .prose h1 {
@@ -868,21 +988,31 @@
     font-weight: 700;
     letter-spacing: -0.04em;
     margin-bottom: var(--space-md);
-    color: var(--text-600);
+    color: var(--color-text-950);
   }
 
   .prose h2 {
-    font-size: var(--text-lg);
+    margin-top: var(--space-12);
+    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    line-height: 1.2;
     font-weight: 700;
     letter-spacing: -0.03em;
-    color: var(--text-600);
+    color: var(--color-text-950);
   }
 
   .prose h3 {
     font-size: var(--text-md);
     font-weight: 600;
     letter-spacing: -0.015em;
-    color: var(--text-600);
+    color: var(--color-text-950);
+  }
+
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
+  .prose strong {
+    color: var(--color-text-950);
   }
 
   .prose p {
@@ -913,11 +1043,11 @@
   }
 
   .prose a {
-    color: var(--primary-600);
+    color: var(--color-primary-500);
     text-decoration: underline;
     text-decoration-color: color-mix(
       in oklch,
-      var(--primary-600) 35%,
+      var(--color-primary-500) 35%,
       transparent
     );
     text-underline-offset: 0.2em;
@@ -925,7 +1055,7 @@
 
   .prose a:hover {
     color: var(--color-primary-700);
-    text-decoration-color: var(--primary-600);
+    text-decoration-color: var(--color-primary-500);
   }
 
   .prose code {
@@ -940,24 +1070,11 @@
   /* ── FAQ disclosures ────────────────────────────────────────── */
 
   .faq-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
+    border-top: 1px solid var(--surface-color);
   }
 
   .faq-item {
-    background-color: var(--surface-tonal);
-    border: 1px solid var(--surface-color);
-    border-radius: var(--radius-md);
-    transition: border-color var(--duration-fast) var(--ease-out-quart);
-  }
-
-  .faq-item[open] {
-    border-color: color-mix(
-      in oklch,
-      var(--color-primary-500) 45%,
-      var(--surface-color)
-    );
+    border-bottom: 1px solid var(--surface-color);
   }
 
   .faq-item summary {
@@ -965,9 +1082,10 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-md);
-    padding: var(--space-3) var(--space-md);
+    padding: var(--space-md) 0;
     min-height: var(--control-size);
     font-weight: 600;
+    line-height: 1.4;
     font-size: var(--text-md);
     color: var(--color-text-950);
     cursor: pointer;
@@ -978,11 +1096,16 @@
     display: none;
   }
 
+  .faq-item summary:hover {
+    color: var(--color-primary-500);
+  }
+
   .faq-item summary::after {
     content: "+";
     flex-shrink: 0;
     font-family: var(--font-mono);
-    font-size: var(--text-lg);
+    font-size: 1.4rem;
+    line-height: 1;
     color: var(--color-primary-500);
     transition: transform var(--duration-fast) var(--ease-out-quart);
   }
@@ -999,7 +1122,7 @@
 
   .faq-item p {
     margin: 0;
-    padding: 0 var(--space-md) var(--space-md);
+    padding: 0 var(--space-lg) var(--space-6) 0;
     color: var(--color-text-700);
     line-height: 1.65;
   }

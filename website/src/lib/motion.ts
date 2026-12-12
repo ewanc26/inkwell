@@ -32,7 +32,9 @@ export const reveal: Action<HTMLElement, number | undefined> = (
     },
     // Fires slightly before the element is fully on screen, so the motion
     // reads as the section arriving rather than catching up.
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.15 },
+    // The threshold is zero because a ratio can never be met by an element
+    // much taller than the viewport, which would leave it invisible.
+    { rootMargin: "0px 0px -8% 0px", threshold: 0 },
   );
 
   observer.observe(node);

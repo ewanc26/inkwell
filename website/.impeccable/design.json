@@ -98,7 +98,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Hero h1 only. One per page at 700 weight, fluid clamp(2.8rem, 7.5vw, 5.2rem), -0.045em tracking."
+        "purpose": "Hero h1 only. One per page at 700 weight, fluid clamp(2.6rem, 5vw, 3.9rem), -0.04em tracking."
       },
       "headline": {
         "displayName": "Headline",
@@ -213,7 +213,7 @@
     "keyCharacteristics": [
       "Dark-only: #0B1416 page, #121F24 raised surface, no light scheme or light-dark() tokens",
       "High contrast: text-900 on background-50, text-950 headings, text-700 muted copy",
-      "Large editorial type: 5.2rem hero, 2.7rem section headings, tight tracking",
+      "Large editorial type: 3.9rem hero, 2.7rem section headings, tight tracking",
       "One mint accent (#2DD4BF) for links, focus, eyebrows, active nav, the wordmark dot and primary actions",
       "Tonal + border surfaces: 20px cards with a subtle vertical gradient, no shadows or glass",
       "Pill buttons and a 1080px shell, matching Fathom's proportions",

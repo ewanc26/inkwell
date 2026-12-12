@@ -10,7 +10,6 @@
 -->
 
 <script lang="ts">
-  import { reveal } from "#lib/motion.ts";
   import { fmt, messages, splitAt } from "#lib/i18n/index.ts";
   import { LEGAL_DOCUMENTS, type LegalDocKey } from "#lib/legal/documents.ts";
 
@@ -33,24 +32,22 @@
   );
 </script>
 
-<article
-  class="site-container prose py-16 reveal"
-  lang={rendering.locale}
-  use:reveal
->
-  <h1>{heading}</h1>
+<article class="site-container py-16" lang={rendering.locale}>
+  <div class="prose">
+    <h1>{heading}</h1>
 
-  <p>
-    <strong>
-      {#if rendering.effectiveDate !== null && rendering.effectiveDateISO !== null}
-        {versionParts[0]}<time datetime={rendering.effectiveDateISO}
-          >{rendering.effectiveDate}</time
-        >{versionParts[1]}
-      {:else}
-        {fmt(m.versionLineUndated, { version: rendering.version })}
-      {/if}
-    </strong>
-  </p>
+    <p>
+      <strong>
+        {#if rendering.effectiveDate !== null && rendering.effectiveDateISO !== null}
+          {versionParts[0]}<time datetime={rendering.effectiveDateISO}
+            >{rendering.effectiveDate}</time
+          >{versionParts[1]}
+        {:else}
+          {fmt(m.versionLineUndated, { version: rendering.version })}
+        {/if}
+      </strong>
+    </p>
 
-  {@html rendering.html}
+    {@html rendering.html}
+  </div>
 </article>

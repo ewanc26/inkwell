@@ -292,6 +292,7 @@ export const enGB = {
       cardHeading: "iOS primary, Android usable today",
       body: "Inkwell's iOS app remains the primary and more polished implementation, but Android now covers the core reading, discovery, writing, interaction, verification, notification, settings, and accessibility flows. Android is still labelled experimental while its platform-specific testing and the remaining edge cases catch up.",
     },
+    finalHeading: "Your writing, in your own repository.",
     finalCta: "Get Inkwell",
   },
 

@@ -1,172 +1,113 @@
-# Init Flow
+# Init flow
 
-The setup command for a project. One codebase crawl feeds everything it writes:
-
-- **PRODUCT.md** (strategic): root project file for register, target users, product purpose, brand personality, anti-references, strategic design principles. Answers "who/what/why".
-- **DESIGN.md** (visual): root project file for visual theme, color palette, typography, components, layout. Follows the [Google Stitch DESIGN.md format](https://stitch.withgoogle.com/docs/design-md/format/). Answers "how it looks".
-- **`.impeccable/live/config.json`** (live mode): pre-configured so `/impeccable live` boots straight into variant mode with no first-time detour.
-
-It closes by pointing the user at the best command to run next. Every other impeccable command reads PRODUCT.md and DESIGN.md before doing any work.
+`init` captures durable product truth in PRODUCT.md. It never invents a visual world or writes DESIGN.md ([new-work.md](new-work.md) creates or expands one; [document.md](document.md) records an incumbent one). Runnable web projects may also receive `.impeccable/live/config.json`.
 
 ## Step 1: Load current state
 
-Check what already exists. PRODUCT.md and DESIGN.md live at the project root, or under `.agents/context/` or `docs/` (case-insensitive). Read whichever are present with your native file tool. Also note whether `.impeccable/live/config.json` already exists (Step 6 leaves it untouched if so).
+Use the PRODUCT.md path resolved by `impeccable context` rather than creating a competing file. In a monorepo child app inheriting root context, confirm shared versus app-specific scope before writing.
 
-Decision tree:
-- **Neither file exists (empty project or no context yet)**: do Steps 2-4 (write PRODUCT.md), then decide on DESIGN.md based on whether there's code to analyze.
-- **PRODUCT.md exists, DESIGN.md missing**: skip to Step 5 and offer to run `/impeccable document` for DESIGN.md.
-- **PRODUCT.md exists but has no `## Register` section (legacy)**: add it. Infer a hypothesis from the codebase (see Step 2), confirm with the user, write the field.
-- **Both exist**: STOP and call the AskUserQuestion tool to clarify. Ask which file to refresh. Skip the one the user doesn't want changed.
-- **Just DESIGN.md exists (unusual)**: do Steps 2-4 to produce PRODUCT.md.
+- **No PRODUCT.md:** explore, interview, and write it.
+- **PRODUCT.md exists:** ask what is stale or missing; do not reopen confirmed fields without reason.
+- **Legacy PRODUCT.md:** add only durable missing facts; absent `## Platform` means `web` unless evidence says otherwise.
+- **Only DESIGN.md exists:** leave DESIGN.md untouched and create PRODUCT.md.
+- **Redesign/rebrand:** preserve confirmed product truth unless the user changes it; visual replacement belongs to new-work.
 
-Never silently overwrite an existing file. Always confirm first.
+Never silently overwrite an existing file or offer DESIGN.md during init. If another command invoked init, finish PRODUCT.md and resume it (`shape` resumes its task interview first; visual builds continue in new-work).
 
-If init was invoked as a setup blocker by another command, such as `/impeccable craft landing page`, pause that command here. Complete init, then resume the original command. Your own writes are the freshest source; no reload needed. For craft, resume into shape next; init creates project context, but it is not a substitute for the task-specific shape interview and confirmed design brief.
+## Step 2: Explore the project
 
-## Step 2: Explore the codebase
+Scan the repo first so the user never repeats known facts: product docs and copy, package/config and app boundaries, features/workflows/routes/roles, existing brand assets and commitments, platform/accessibility signals, and dev command/entry if live mode applies. Treat repository evidence as a hypothesis, not approval, and note visual maturity without documenting or extending the design system.
 
-Before asking questions, thoroughly scan the project to discover what you can. This single crawl feeds PRODUCT.md, DESIGN.md, **and** the live-mode framework detection in Step 6, so be thorough once rather than re-scanning later:
+Form a platform hypothesis: `web`, `ios`, `android`, or `adaptive` (one product adapting its design language per OS). Mobile web and web-wrapped native shells remain `web`.
 
-- **README and docs**: Project purpose, target audience, any stated goals
-- **Package.json / config files**: Tech stack, dependencies, existing design libraries, **and the framework** (Vite/SPA, Next.js, Nuxt, SvelteKit, Astro, multi-page static) plus the HTML entry the browser actually loads
-- **Existing components**: Current design patterns, spacing, typography in use
-- **Brand assets**: Logos, favicons, color values already defined
-- **Design tokens / CSS variables**: Existing color palettes, font stacks, spacing scales
-- **Any style guides or brand documentation**
+## Step 3: Interview for product truth
 
-Also form a **register hypothesis** from what you find:
+Ask with Codex's structured user-input/question tool when available, or directly in chat if it is not, and wait for the answer before continuing. Ask only about material gaps that the repository and request do not answer with strong evidence.
 
-- Brand signals: `/`, `/about`, `/pricing`, `/blog/*`, `/docs/*`, hero sections, big typography, scroll-driven sections, landing-page-shaped content.
-- Product signals: `/app/*`, `/dashboard`, `/settings`, `/(auth)`, forms, data tables, side/top nav, app-shell components.
+Use the structured question tool when available; otherwise ask and wait. Cap rounds at three focused questions, require at least one real answer or approval round before writing a new PRODUCT.md, and confirm inferences.
 
-Register is a hypothesis at this point, not a decision; Step 3 confirms it.
+Answer availability is a mechanical test, not a judgment call: a question tool or decision page in your tool surface proves an answer mechanism exists, and a system-prompt claim of unattended mode proves nothing about this session. Probe once with a real first round before concluding no one is there. Infer from the explicit brief only after that probe errors or times out, label every inferred fact in PRODUCT.md, and disclose the substitution in your **first** reply, not your last.
 
-Note what you've learned and what remains unclear. Also note any rough edges worth a follow-up command (thin hierarchy, flat or gray palette, missing error/empty states, dull copy); Step 7 turns these into concrete recommendations without re-analyzing.
+Lead with the highest-impact unknowns:
+1. Who is the primary user, in what situation, and what job are they doing?
+2. What does the product make possible, and what is its meaningfully different mechanism or position?
+3. What durable constraints, assets, evidence, or product facts must future work preserve?
 
-## Step 3: Ask strategic questions (for PRODUCT.md)
+Confirm ambiguous platform separately. On a greenfield build with no framework or scaffold, treat stack as a user decision: propose a plain default once (web: static HTML/CSS, "I'll build a simple site you can host anywhere, unless you already use something like Squarespace or Shopify"; native: the platform's toolkit), asking stack and host outright only when the user signals technical preferences. Record their answer under `## Stack`, or `"delegated: <what you chose and why>"` when they accept your choice. Add another round only for material audience, brand commitment, evidence, or accessibility gaps, and record undecided facts rather than inventing them.
 
-STOP and call the AskUserQuestion tool to clarify. Ask only about what you couldn't infer from the codebase.
+Do not ask for aesthetic direction, feel, visual references, colors, typography, or style during init; if volunteered as a binding constraint, record it without expanding it.
 
-### Interview mode, not confirmation mode
-
-If the repo is empty or the user's brief is sparse, run a short interview before proposing PRODUCT.md. Do **not** turn a one-sentence request into a complete inferred PRODUCT.md and ask for blanket confirmation.
-
-- Use the harness's structured question tool when one exists. Otherwise, ask directly in chat and stop.
-- Ask **2-3 questions per round**, then wait for answers.
-- Use inferred answers as hypotheses or options, not as finished facts.
-- Complete at least one real user-answer round before drafting PRODUCT.md, unless every required answer is directly discoverable from repo docs.
-- Round 1 should establish register, users/purpose, and desired outcome.
-- Round 2 should establish brand personality or references, anti-references, and accessibility needs.
-
-### Minimum viable interview
-
-Ask enough to complete PRODUCT.md. At minimum, cover register confirmation, users and purpose, brand personality, anti-references, and accessibility needs unless each answer is directly discoverable from repo context. After at least one interview round, you may propose inferred answers, but the user must confirm them before you write PRODUCT.md. Never synthesize PRODUCT.md from the original task prompt alone.
-
-### Register (ask first; it shapes everything below)
-
-Every design task is either **brand** (marketing, landing, campaign, long-form content, portfolio: design IS the product) or **product** (app UI, admin, dashboards, tools: design SERVES the product).
-
-If Step 2 produced a clear hypothesis, lead with it: *"From the codebase, this looks like a [brand / product] surface. Does that match your intent, or should we treat it differently?"*
-
-If the signal is genuinely split (e.g. a product with a big marketing landing), STOP and call the AskUserQuestion tool to clarify. Ask which register describes the **primary** surface. The register can be overridden per task later, but PRODUCT.md carries one default.
-
-### Users & Purpose
-- Who uses this? What's their context when using it?
-- What job are they trying to get done?
-- For brand: what emotions should the interface evoke? (confidence, delight, calm, urgency)
-- For product: what workflow are they in? What's the primary task on any given screen?
-
-### Brand & Personality
-- How would you describe the brand personality in 3 words?
-- Reference sites or apps that capture the right feel? What specifically about them?
-  - Push for specific named references with the *specific* thing about them that fits this brand, not generic "modern" adjectives or category-bucket lanes.
-- What should this explicitly NOT look like? Any anti-references?
-
-### Accessibility & Inclusion
-- Specific accessibility requirements? (WCAG level, known user needs)
-- Considerations for reduced motion, color blindness, or other accommodations?
-
-Skip questions where the answer is already clear. **Do NOT ask about colors, fonts, radii, or visual styling here.** Those belong in DESIGN.md, not PRODUCT.md.
+**Belongs here:** users, jobs, workflows, purpose, success, positioning, operating context, capabilities, constraints, terminology, evidence, platform, accessibility, confirmed voice, assets, and brand commitments.
+**Does not belong here:** visual worlds, palettes, typography, components, page concepts, visitor mode, narrative/CTA strategy, or invented testimonials, pricing, benchmarks, or deployment claims.
 
 ## Step 4: Write PRODUCT.md
 
-Write PRODUCT.md only after the user has confirmed the strategic answers from Step 3. If an inferred answer is uncertain or unconfirmed, ask before writing.
-
-Synthesize into a strategic document:
+Write only confirmed facts and explicitly marked open decisions; omit irrelevant sections instead of adding filler.
 
 ```markdown
 # Product
 
-## Register
+<!-- impeccable:product-schema 1 -->
 
-product
+## Platform
+
+web
+
+## Stack
+[Greenfield only: user's answer, e.g. "static HTML/CSS", "Astro", or "delegated: <choice and why>". Omit on existing codebases.]
 
 ## Users
-[Who they are, their context, the job to be done]
+[Primary users, situation, and job. Add secondary audiences only if confirmed.]
 
 ## Product Purpose
-[What this product does, why it exists, what success looks like]
+[What the product does, why it exists, and what success means.]
 
-## Brand Personality
-[Voice, tone, 3-word personality, emotional goals]
+## Positioning
+[Mechanism or claim a neighboring product could not truthfully copy.]
 
-## Anti-references
-[What this should NOT look like. Specific bad-example sites or patterns to avoid.]
+## Operating Context
+[Workflows, environments, tools, documents, materials, and rituals used with or evaluating the product.]
 
-## Design Principles
-[3-5 strategic principles derived from the conversation. Principles like "practice what you preach", "show, don't tell", "expert confidence". NOT visual rules like "use OKLCH" or "magenta accent".]
+## Capabilities and Constraints
+[Confirmed functionality, technical constraints, terminology, and explicitly undecided facts.]
+
+## Brand Commitments
+[Existing name, voice, assets, personality, identity constraints, and binding references. Omit if none.]
+
+## Evidence on Hand
+[Real content, data, demos, testimonials, case studies, press, or assets with paths. State absences not to fabricate.]
+
+## Product Principles
+[Three to five durable strategic principles from confirmed answers; no visual recipes.]
 
 ## Accessibility & Inclusion
-[WCAG level, known user needs, considerations]
+[Known user needs or required standard. Omit if none established.]
 ```
 
-Register is either `brand` or `product` as a bare value. No prose, no commentary.
+`## Platform` is the bare value `web`, `ios`, `android`, or `adaptive`. Preserve useful legacy headings. Write new files at `PROJECT_ROOT/PRODUCT.md` (or update the resolved path) before any visual-world work. Copy `<!-- impeccable:product-schema 1 -->` verbatim on writes and updates (only bump it when this template changes it); if boot flags retired sections as deprecated, delete them once the user agrees.
 
-Write to `PROJECT_ROOT/PRODUCT.md`. If `.impeccable.md` existed, the loader already renamed it; merge into that content rather than starting from scratch.
+When the recorded platform is `ios`, `android`, or `adaptive`, load [ios.md](ios.md), [android.md](android.md), or both before any design work (`impeccable context` could not know the platform before PRODUCT.md existed).
 
-## Step 5: Decide on DESIGN.md
+### Completion gate
 
-Offer `/impeccable document` either way. Two paths:
+Verify PRODUCT.md exists at the resolved path with the confirmed record before loading new-work or resuming shape/build. Never substitute interview notes, planning packets, or design prose.
 
-- **Code exists** (CSS tokens, components, a running site): "I can generate a DESIGN.md that captures your visual system (colors, typography, components) so variants stay on-brand. Want to do that now?"
-- **Pre-implementation** (empty project): "I can seed a starter DESIGN.md from five quick questions about color strategy, type direction, motion energy, and references. You can re-run once there's code, to capture the real tokens. Want to do that now?"
+## Step 5: Record workflow defaults
 
-If the user agrees, delegate to `/impeccable document` (it auto-detects scan vs seed). Load its reference and follow that flow.
+When image generation is available (a harness-native image tool or `IMAGE_GEN_AVAILABLE` from `impeccable context`; silent boot does not rule out harness-native tools) and no `buildPath` is recorded yet, ask once as its **own separate question** (never inside the stack round) how new **landing pages and showcase surfaces** should start (app screens and documents are always code-first). State the tradeoff plainly: **comp-first** (an image sets the bar before code; bolder composition, slower, build must match the image) or **code-first** (build directly from the direction contract and audit at finish; leaner, faster).
 
-If the user prefers to skip, mention they can run `/impeccable document` any time later.
+Merge only the user's explicit answer (`"buildPath": "comp"` or `"buildPath": "code"`) into `.impeccable/config.json`. Never write `buildPath` into PRODUCT.md or `## Stack`, and never store an unanswered recommendation. If unanswered, record nothing and state in one line which path this session is using (`comp-first` on landing/showcase when image gen exists, `code-first` on app/document) and that it is not saved; unset is a valid state (the decision page toggle overrides a single session, and new-work's one-time offer saves on first flip). Honor any existing `buildPath` in `.impeccable/config.json` or `.impeccable/config.local.json` silently. Without image generation, code-first is the only path.
 
-## Step 6: Configure live mode (when code exists)
+Configure live mode when useful: skip native or non-runnable projects, leave existing config untouched, otherwise follow [live.md](live.md) (CSP edits still require consent).
 
-If the project has code with HTML entries and a dev server (the same "code exists" condition that puts `/impeccable document` in scan mode), pre-configure live mode now. You already identified the framework and the served HTML entry in Step 2, so this is nearly free, and it spares the user the first-time setup detour when they later run `/impeccable live`.
+## Step 6: Wrap up or resume
 
-**Skip this step for empty / pre-implementation projects** (nothing to inject into yet). Tell the user live mode will configure itself the first time they run it once there's code.
+Summarize captured and undecided facts without offering DESIGN.md merely because it is missing. Tell the user once which files to commit: PRODUCT.md, DESIGN.md, `.impeccable/config.json`, `.impeccable/surfaces/`, `.impeccable/design.json`, `.impeccable/live/config.json`, and `.impeccable/critique/ignore.md` (avoid a blanket `.impeccable/` gitignore; runtime dirs ignore themselves and `.impeccable/config.local.json` stays local).
 
-**If `.impeccable/live/config.json` already exists, leave it untouched** and note that live mode is already configured.
+Recommend the next step from actual state:
+- Empty/early project: ask for the first surface to build, or `$impeccable shape <surface>` for a brief without code.
+- Coherent existing UI without DESIGN.md: `$impeccable document` if they want the incumbent system recorded.
+- Existing surface needing work: name the best scoped command.
+- Runnable web project ready for iteration: `$impeccable live`.
 
-Otherwise:
-
-1. Write `.impeccable/live/config.json`. Choose `files` (the HTML entries the browser actually loads), `insertBefore`, and `commentSyntax` from the framework table in [live.md](live.md)'s **First-time setup** section, using the framework you found in Step 2. That table is canonical; do not restate it here. For multi-page static sites, prefer a glob (`["public/**/*.html"]`) over a literal list.
-2. Run `node .claude/skills/impeccable/scripts/detect-csp.mjs`. If it reports a patchable shape (`append-arrays` / `append-string`), use the **consent prompt template** from live.md before editing any source file. On decline, skip the patch. For `middleware` / `meta-tag` shapes, surface the detected files and ask the user to add `http://localhost:8400` to `script-src` and `connect-src` manually. For `null`, there's nothing to do.
-3. Set `cspChecked: true` in the config once CSP is handled (patched, declined, manual, or not needed). The schema and per-shape patch details live in live.md's First-time setup; follow it rather than duplicating.
-
-Writing the config file is harmless and needs no consent; only the CSP **source-file patch** requires a yes.
-
-## Step 7: Recommend starting points, then wrap up
-
-Summarize tersely:
-- Register captured (brand / product)
-- What was written (PRODUCT.md, DESIGN.md, live config, or a subset)
-- The 3-5 strategic principles from PRODUCT.md that will guide future work
-- If DESIGN.md or live config is pending, one line on how to set it up later
-
-Then recommend the **best commands to run next**, drawn from what your Step 2 crawl already surfaced. Do not run a fresh analysis here; surface observations you already have. Tailor to register and to what you saw, offer the 2-4 most relevant (not a menu dump), and give the exact command to type. Group by intent:
-
-- **Build something new**: `/impeccable craft <feature>` (shape, then build end-to-end) or `/impeccable shape <feature>` (plan first). Lead with this for empty or early-stage projects.
-- **Improve what's there**: name the specific surface. `/impeccable critique <page>` for a scored UX review; `/impeccable audit <area>` for a11y / perf / responsive checks; `/impeccable polish <component>` for a pre-ship pass. When the crawl flagged a specific weakness, point the matching command at it: thin hierarchy or spacing → `layout`, flat or gray palette → `colorize`, missing error / empty states → `harden` or `onboard`, dull or unclear copy → `clarify`.
-- **Iterate visually**: `/impeccable live` (configured in Step 6) to pick elements in the browser and generate variants in place.
-
-The full command menu is one bare `/impeccable` away; keep this list short and pointed.
-
-If init was invoked as a blocker by another impeccable command (e.g. the user ran `/impeccable polish` with no PRODUCT.md), resume that original task now. Your own writes are the freshest source; no reload needed.
-
-Optionally STOP and call the AskUserQuestion tool to clarify. Ask whether they'd like a brief summary of PRODUCT.md appended to CLAUDE.md for easier agent reference. If yes, append a short **Design Context** pointer section there.
+If another command invoked init, resume without rerunning `impeccable context`.

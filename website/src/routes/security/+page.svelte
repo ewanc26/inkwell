@@ -53,13 +53,15 @@
   <div class="callout reveal" use:reveal={2}>
     <h2>{m.legal.heading}</h2>
     <p>{m.legal.body}</p>
-    <a href="/privacy">
-      {m.legal.privacy}
-      <ArrowRight class="h-3 w-3" />
-    </a>
-    <a href="/terms" class="ml-4">
-      {m.legal.terms}
-      <ArrowRight class="h-3 w-3" />
-    </a>
+    <div class="callout-links">
+      <a href="/privacy">
+        {m.legal.privacy}
+        <ArrowRight class="h-3 w-3" />
+      </a>
+      <a href="/terms">
+        {m.legal.terms}
+        <ArrowRight class="h-3 w-3" />
+      </a>
+    </div>
   </div>
 </section>
