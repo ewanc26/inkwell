@@ -25,9 +25,9 @@ typography:
   display:
     fontFamily: "InterVariable, Inter, ui-sans-serif, system-ui, sans-serif"
     fontWeight: 700
-    fontSize: "clamp(2.8rem, 7.5vw, 5.2rem)"
+    fontSize: "clamp(2.6rem, 5vw, 3.9rem)"
     lineHeight: 1.04
-    letterSpacing: "-0.045em"
+    letterSpacing: "-0.04em"
   headline:
     fontFamily: "InterVariable, Inter, ui-sans-serif, system-ui, sans-serif"
     fontWeight: 700
@@ -124,7 +124,7 @@ This is a deliberate departure from the previous green-on-near-white system. The
 
 - Dark-only: `background-50` (`#0B1416`) page, with a soft mint radial glow at the top and no light scheme
 - High contrast: body `text-900`, headings `text-950`, muted copy `text-700`; every combination checked against its surface
-- Large, tight editorial type: a `5.2rem` maximum hero, `2.7rem` section headings and short, balanced measures
+- Large, tight editorial type: a `3.9rem` maximum hero set beside product screenshots, `2.7rem` section headings and short, balanced measures
 - One mint accent: `primary-500` / `accent-500` (`#2DD4BF`) for links, focus rings, eyebrow labels, active nav marks, the wordmark dot and primary buttons
 - Tonal depth: 20px cards use a subtle vertical gradient and a hairline border; there are no drop shadows and no glass
 - Pill actions and a 1080px (`67.5rem`) shell, matching Fathom's proportions
@@ -173,7 +173,7 @@ Day-to-day component CSS reaches for these flat aliases rather than the raw ramp
 
 ### Hierarchy
 
-- **Display** (700, fluid `clamp(2.8rem, 7.5vw, 5.2rem)`, line-height 1.04, -0.045em): hero `h1` only
+- **Display** (700, fluid `clamp(2.6rem, 5vw, 3.9rem)`, line-height 1.04, -0.04em): hero `h1` only
 - **Section title** (700, fluid `clamp(1.7rem, 3.5vw, 2.7rem)`, 1.12, -0.035em): landing-page section `h2`s and callout headings
 - **Card heading** (700, `1.12rem`, 1.3): feature-card `h3`s
 - **Section label** (700, `0.78rem`, uppercase, +0.12em, sans): platform labels and eyebrow-style section markers
@@ -221,9 +221,17 @@ Pills with `--radius-full`, a 2.9rem minimum height and `0.7rem 1.15rem` padding
 
 Raised list surfaces (`surface-raised` + border, 14px radius) containing baseline-aligned rows: title left, mono `row-meta` right. Hover → `background-300`. Used for any "list of items" content.
 
+### Hero
+
+Copy on the left and two overlapping iOS screenshots on the right from 960px; stacked below that. Depth comes from overlap and a 1px border, never a shadow.
+
+### Split sections
+
+`.section-split` sets the heading beside its content from 900px. Use it for prose or lists (security teaser, FAQ, availability) instead of wrapping a lone paragraph in a card. The FAQ is a single hairline-separated list, not a stack of cards.
+
 ### Screenshot frames
 
-1px `surface-color` border, 16px radius, on `surface-raised`; sans caption beneath. No shadow — the mockups read as flat illustrations.
+1px `surface-color` border, 24px radius, on `surface-raised`; sans caption beneath. Four across from 900px, a horizontal scroller below that. No shadow — the mockups read as flat illustrations.
 
 ### Prose (privacy / terms)
 

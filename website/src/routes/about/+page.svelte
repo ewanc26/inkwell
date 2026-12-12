@@ -24,26 +24,25 @@
   <p class="page-desc">{m.description}</p>
 </section>
 
-<section class="site-container prose section">
-  <h2>{m.protocol.heading}</h2>
-  <p>{@html rich(m.protocol.atproto)}</p>
-  <p>{@html rich(m.protocol.standardSite)}</p>
+<section class="site-container section">
+  <div class="prose">
+    <h2>{m.protocol.heading}</h2>
+    <p>{@html rich(m.protocol.atproto)}</p>
+    <p>{@html rich(m.protocol.standardSite)}</p>
 
-  <h2>{m.native.heading}</h2>
-  <p>{m.native.body}</p>
+    <h2>{m.native.heading}</h2>
+    <p>{m.native.body}</p>
 
-  <h2>{m.who.heading}</h2>
-  <p>{@html rich(m.who.body)}</p>
+    <h2>{m.who.heading}</h2>
+    <p>{@html rich(m.who.body)}</p>
 
-  <h2>{m.status.heading}</h2>
-  <p>{@html rich(m.status.today)}</p>
-  <p>{m.status.plan}</p>
+    <h2>{m.status.heading}</h2>
+    <p>{@html rich(m.status.today)}</p>
+    <p>{m.status.plan}</p>
+  </div>
 </section>
 
-<section
-  class="site-container section contributors-section"
-  aria-labelledby="contributors-heading"
->
+<section class="site-container section" aria-labelledby="contributors-heading">
   <div class="contributors-heading">
     <div>
       <h2 id="contributors-heading" class="section-title">
@@ -100,7 +99,7 @@
   {/if}
 </section>
 
-<section class="site-container section">
+<section class="site-container section feature-grid">
   <div class="callout reveal" use:reveal={0}>
     <h2>{m.openSource.heading}</h2>
     <p>{m.openSource.body}</p>
@@ -109,35 +108,31 @@
       <ArrowRight class="h-3 w-3" />
     </a>
   </div>
-</section>
 
-<section class="site-container section">
   <div class="callout reveal" use:reveal={1}>
     <h2>
       <Heart class="mr-1 inline h-4 w-4" aria-hidden="true" />
       {m.support.heading}
     </h2>
     <p>{m.support.body}</p>
-    <a href="https://ko-fi.com/ewancroft">
-      {m.support.kofi}
-      <ArrowRight class="h-3 w-3" />
-    </a>
-    <a href="https://github.com/sponsors/ewanc26" class="ml-4">
-      {m.support.sponsors}
-      <ArrowRight class="h-3 w-3" />
-    </a>
-    <a href="https://liberapay.com/ewanc26/" class="ml-4">
-      {m.support.liberapay}
-      <ArrowRight class="h-3 w-3" />
-    </a>
+    <div class="callout-links">
+      <a href="https://ko-fi.com/ewancroft">
+        {m.support.kofi}
+        <ArrowRight class="h-3 w-3" />
+      </a>
+      <a href="https://github.com/sponsors/ewanc26">
+        {m.support.sponsors}
+        <ArrowRight class="h-3 w-3" />
+      </a>
+      <a href="https://liberapay.com/ewanc26/">
+        {m.support.liberapay}
+        <ArrowRight class="h-3 w-3" />
+      </a>
+    </div>
   </div>
 </section>
 
 <style>
-  .contributors-section {
-    padding-block: var(--space-lg) var(--space-xl);
-  }
-
   .contributors-heading {
     display: flex;
     align-items: flex-end;

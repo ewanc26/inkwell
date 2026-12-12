@@ -223,6 +223,7 @@
     /* ── Layout geometry ──────────────────────────────────────── */
     --shell-wide: 67.5rem;
     --shell-narrow: 48rem;
+    --gutter: clamp(var(--space-md), 4vw, var(--space-lg));
     --measure-prose: 70ch;
     --measure-copy: 42rem;
     --control-size: 44px;
@@ -317,7 +318,7 @@
   h4,
   h5,
   h6 {
-    color: var(--text-800);
+    color: var(--text-950);
     font-family: var(--font-family);
     line-height: 1.1;
     margin-top: var(--space-lg);
@@ -348,7 +349,6 @@
     font-size: var(--text-md);
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--text-900);
   }
 
   h5 {

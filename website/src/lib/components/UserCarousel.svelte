@@ -6,6 +6,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { reveal } from "#lib/motion.ts";
   import { fmt, rich, type Messages } from "#lib/i18n/index.ts";
   import type { InkwellUser } from "#lib/inkwellUser.ts";
 
@@ -31,8 +32,8 @@
 
   {#if users.length > 0}
     <div class="user-carousel">
-      {#each users as user (user.handle)}
-        <div class="user-card reveal">
+      {#each users as user, index (user.handle)}
+        <div class="user-card reveal" use:reveal={index}>
           {#if user.avatar}
             <img
               class="user-avatar"
