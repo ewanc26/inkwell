@@ -34,8 +34,8 @@ android {
         applicationId = "uk.ewancroft.inkwell"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "2.7.3"
+        versionCode = 19
+        versionName = "2.7.4"
 
         manifestPlaceholders["appAuthRedirectScheme"] = "uk.ewancroft.inkwell"
 
