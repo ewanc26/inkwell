@@ -18,13 +18,13 @@ Release. Do not attest a CI rebuild when the distributed IPA or APK was signed
 or assembled elsewhere.
 
 The distributed APK and IPA are still assembled and signed outside GitHub
-Actions (`tools/release/publish.mjs`, run locally, so the release signing
+Actions (`tools/release/publish.sh`, run locally, so the release signing
 keys never touch CI). Because of that, `.github/workflows/release.yml`
 deliberately does **not** generate an `actions/attest-build-provenance`
 attestation for the APK/IPA themselves -- that would falsely claim the
 workflow built bytes it never touched. Instead, once a version's unified
 GitHub Release already carries its platform artifact(s) (published via
-`tools/release/publish.mjs`), the workflow:
+`tools/release/publish.sh`), the workflow:
 
 1. Generates a source-level dependency SBOM for each platform (Android via
    `anchore/sbom-action` against `Android/`'s Gradle project; iOS via
@@ -73,7 +73,7 @@ been validated for YAML/action-pin correctness and by exercising
 has never executed against a real tag push -- nothing short of cutting an
 actual release can trigger that. On the first real `vX.Y.Z` release, a human
 should confirm: the `android-sbom`/`ios-sbom` jobs produce non-empty SBOM
-files, `manifest-and-attest` finds the release `publish.mjs` already created
+files, `manifest-and-attest` finds the release `publish.sh` already created
 (the "no GitHub Release found" guard should not fire), the attestation step
 succeeds, and `gh attestation verify release-manifest-vX.Y.Z.json --owner
 ewanc26` succeeds against the actually-uploaded manifest.

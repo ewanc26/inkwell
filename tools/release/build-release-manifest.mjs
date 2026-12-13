@@ -72,7 +72,7 @@ const sboms = [...listFiles(sbomDir, ".spdx.json")];
 if (apks.length === 0 && ipas.length === 0) {
   console.error(
     `No .apk or .ipa assets found in ${assetsDir} for ${tag}. The GitHub Release for this tag ` +
-      "should already carry the platform artifacts (published via tools/release/publish.mjs) " +
+      "should already carry the platform artifacts (published via tools/release/publish.sh) " +
       "before this workflow runs.",
   );
   process.exit(1);

@@ -3,7 +3,7 @@
 The AltStore IPA is currently exported outside GitHub Actions because the
 release flow requires an interactive Xcode export/signing step. The release
 tool therefore hashes the exact IPA supplied to
-`tools/release/publish.mjs`, and the same bytes are copied to the hosted
+`tools/release/publish.sh`, and the same bytes are copied to the hosted
 AltStore path and attached to the GitHub Release.
 
 Do not create a GitHub Actions artifact attestation for an IPA that was built

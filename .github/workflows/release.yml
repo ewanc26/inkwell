@@ -3,7 +3,7 @@ name: Release provenance
 # Appends SBOMs and a signed provenance attestation to an already-published
 # unified GitHub Release (see AGENTS.md's Releases section and
 # RELEASE_PROCESS.md). This workflow does NOT build, sign, or publish the
-# APK/IPA themselves -- tools/release/publish.mjs still does that, run
+# APK/IPA themselves -- tools/release/publish.sh still does that, run
 # locally, because release signing keys intentionally never leave the
 # publisher's machine (see the "Signing-key handling must remain
 # least-privilege" note on github.com/ewanc26/inkwell/issues/123).
@@ -171,14 +171,14 @@ jobs:
           name: sbom-ios
           path: sbom
 
-      # This workflow appends provenance to a release that tools/release/publish.mjs
+      # This workflow appends provenance to a release that tools/release/publish.sh
       # already created (that script is what actually builds, signs, and
       # publishes the APK/IPA, locally). If no release exists yet for this
       # tag, there is nothing correct to attest.
       - name: Verify a GitHub Release already exists for this tag
         run: |
           if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "::error::No GitHub Release found for $TAG. Run 'node tools/release/publish.mjs android --yes' and/or 'node tools/release/publish.mjs ios --ipa <path> --yes' first -- this workflow appends an SBOM and provenance manifest to an already-published release, it does not create one."
+            echo "::error::No GitHub Release found for $TAG. Run 'tools/release/publish.sh android --yes' and/or 'tools/release/publish.sh ios --ipa <path> --yes' first -- this workflow appends an SBOM and provenance manifest to an already-published release, it does not create one."
             exit 1
           fi
 
