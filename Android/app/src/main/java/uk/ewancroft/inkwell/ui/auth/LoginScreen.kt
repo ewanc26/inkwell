@@ -4,6 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -65,6 +67,8 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -87,12 +91,12 @@ fun LoginScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             )
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureRow(Icons.Outlined.Book, stringResource(R.string.auth_feature_read), Color(0xFF2E7DD1))
-                FeatureRow(Icons.Outlined.Notifications, stringResource(R.string.auth_feature_subscribe), Color(0xFFE8A040))
+                FeatureRow(Icons.Outlined.Book, stringResource(R.string.auth_feature_read), MaterialTheme.colorScheme.primary)
+                FeatureRow(Icons.Outlined.Notifications, stringResource(R.string.auth_feature_subscribe), MaterialTheme.colorScheme.primary)
                 FeatureRow(Icons.Outlined.Edit, stringResource(R.string.auth_feature_write), MaterialTheme.colorScheme.primary)
             }
         }
@@ -178,6 +182,6 @@ private fun FeatureRow(icon: androidx.compose.ui.graphics.vector.ImageVector, te
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

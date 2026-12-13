@@ -59,6 +59,8 @@
     <string name="writer_alt_text">Texte alternatif</string>
     <string name="writer_alt_text_hint">Décrivez le rôle de l\'image, pas son nom de fichier.</string>
     <string name="writer_decorative_image">Image décorative</string>
+    <string name="writer_publication">Publication</string>
+    <string name="writer_format">Format</string>
     <string name="writer_select_publication">Sélectionnez une publication…</string>
     <string name="writer_verifying_publication">Vérification de la publication…</string>
     <string name="writer_editing_existing_document">Modification d\'un document existant</string>
@@ -69,6 +71,7 @@
     <string name="reader_bsky_related_content_description">Contenu Standard.site lié. Ouvre le document associé dans Inkwell.</string>
     <string name="reader_unrecommend">Ne plus recommander</string>
     <string name="reader_subscribe">S\'abonner à la publication</string>
+    <string name="reader_subscribed">Abonné</string>
     <string name="reader_unsubscribe">Se désabonner</string>
     <string name="reader_bookmark">Mettre en signet</string>
     <string name="reader_remove_bookmark">Retirer le signet</string>
@@ -96,7 +99,6 @@
     <string name="reader_comment_hint">Ajouter un commentaire…</string>
     <string name="reader_send_comment">Envoyer le commentaire</string>
     <string name="reader_title">Lecture</string>
-    <string name="reader_sign_out">Se déconnecter</string>
     <string name="reader_notifications">Notifications</string>
     <plurals name="reader_notifications_unread">
         <item quantity="one">Notifications, %1$d non lue</item>
@@ -202,7 +204,6 @@
     <string name="writer_label_porn">Contenu pour adultes</string>
     <string name="writer_label_graphic_media">Contenu choquant</string>
     <string name="writer_write_title">Écriture</string>
-    <string name="writer_sign_out">Se déconnecter</string>
     <string name="writer_about">À propos</string>
     <string name="writer_no_publications">Aucune publication trouvée.</string>
     <string name="writer_create_publication">Créer une publication</string>

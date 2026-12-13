@@ -1,5 +1,7 @@
 package uk.ewancroft.inkwell.ui.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -95,6 +97,9 @@ fun InkwellNavHost(
     }
 
     Scaffold(
+        // Each destination has its own Scaffold or insets handling. Padding for the
+        // system bars here as well would apply them twice.
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
@@ -133,7 +138,9 @@ fun InkwellNavHost(
         NavHost(
             navController = navController,
             startDestination = if (isAuthenticated) Screen.Reader.route else "login",
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
         ) {
             composable("login") {
                 LoginScreen()
