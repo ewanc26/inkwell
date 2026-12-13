@@ -511,7 +511,7 @@ function commitAndMaybePush(paths, message) {
   run("git", [
     "commit",
     "-m",
-    `${message}\n\nPublished via tools/release/publish.mjs.\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>`,
+    `${message}\n\nPublished via tools/release/publish.mjs.\n\nCo-Authored-By: Claude <noreply@anthropic.com>`,
   ]);
   if (PUSH) {
     run("git", ["push", "origin", "main"]);
