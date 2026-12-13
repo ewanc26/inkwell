@@ -75,8 +75,8 @@ internal fun FeedContent(
         }
     } else {
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             itemsIndexed(posts, key = { _, post -> post.uri }) { index, post ->
                 if (post.moderationState == PostModerationState.Visible) {

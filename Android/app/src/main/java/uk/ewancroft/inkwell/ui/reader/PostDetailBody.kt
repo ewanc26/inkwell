@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import uk.ewancroft.inkwell.shared.verification.VerificationResult
@@ -106,10 +107,10 @@ internal fun PostDetailContent(
         }
 
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     uiState.title ?: "Untitled",
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                     color = titleColor,
                     modifier = Modifier.semantics {
                         heading()
@@ -119,22 +120,22 @@ internal fun PostDetailContent(
                 if (!uiState.description.isNullOrBlank()) {
                     Text(
                         uiState.description,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = bodyColor,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (!uiState.publishedAt.isNullOrBlank()) {
                     Text(
                         stringResource(R.string.reader_published_date, uiState.publishedAt.formatPublishedDate()),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = bodyColor.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (!uiState.updatedAt.isNullOrBlank() && uiState.updatedAt != uiState.publishedAt) {
                     Text(
                         stringResource(R.string.reader_updated_date, uiState.updatedAt.formatPublishedDate()),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = bodyColor.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 VerificationBadge(uiState.verification)
@@ -168,6 +169,7 @@ internal fun PostDetailContent(
                         markdown = content.text,
                         foregroundColor = bodyColor,
                         accentColor = accentColor,
+                        horizontalPadding = 0.dp,
                     )
                 }
             }
@@ -203,7 +205,7 @@ internal fun PostDetailContent(
         }
 
         item {
-            HorizontalDivider()
+            HorizontalDivider(Modifier.padding(bottom = 16.dp))
             CommentsSection(
                 uiState = uiState,
                 onTextChanged = onNewCommentTextChanged,
@@ -460,7 +462,7 @@ private fun SubscribeRow(uiState: PostDetailUiState, onToggleSubscription: () ->
             )
         } else {
             Text(
-                if (uiState.isSubscribed) stringResource(R.string.reader_subscribe) else subscribeLabel,
+                stringResource(if (uiState.isSubscribed) R.string.reader_subscribed else R.string.reader_subscribe),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -532,7 +534,7 @@ private fun PlainTextParagraph(paragraph: String, foregroundColor: Color = Color
 private fun UnsupportedFormatNotice(formatType: String?) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(
             Modifier.padding(16.dp),
@@ -574,7 +576,7 @@ private fun LostContentBanner(lost: List<String>) {
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(
             Modifier.padding(12.dp),

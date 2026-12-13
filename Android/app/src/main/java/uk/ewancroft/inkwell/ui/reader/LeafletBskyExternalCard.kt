@@ -65,7 +65,7 @@ fun BSkyExternalCard(
 @Composable
 private fun PlainExternalCard(external: BSkyExternal) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -111,7 +111,7 @@ private fun StandardSiteExternalCard(external: BSkyExternal, onNavigateToDocumen
     val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = androidx.compose.foundation.BorderStroke(1.dp, themeAccent.copy(alpha = 0.35f)),
     ) {
         Column {
