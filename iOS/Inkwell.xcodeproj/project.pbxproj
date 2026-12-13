@@ -318,7 +318,7 @@
 				DEVELOPMENT_TEAM = K59D6G2DZT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Inkwell/Info.plist;
+				INFOPLIST_FILE = Inkwell/Info-Debug.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Inkwell;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";

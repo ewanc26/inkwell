@@ -41,7 +41,7 @@ extension LoginStateManager {
 
         do {
             // 1. Resolve handle → DID + PDS
-            guard let identity = try await resolver.resolveHandle(trimmed),
+            guard let identity = try await resolveIdentity(trimmed),
                   let pdsHost = identity.serviceEndpoint.flatMap({ URL(string: $0) })?.host,
                   let pdsURL = URL(string: identity.serviceEndpoint ?? "") else {
                 errorMessage = "Could not resolve handle. Make sure it's a valid AT Protocol handle."
@@ -88,7 +88,7 @@ extension LoginStateManager {
                 // whose issuer matches the token's issuer. This is a
                 // critical security check per AT Protocol OAuth spec.
                 guard let self else { return false }
-                guard let resolved = try? await self.resolver.resolveHandle(tokenResponse.sub),
+                guard let resolved = try? await self.resolveIdentity(tokenResponse.sub),
                       let subPDSURL = resolved.serviceEndpoint.flatMap({ URL(string: $0) }),
                       resolved.did == tokenResponse.sub,
                       let subPDSHost = subPDSURL.host,
@@ -248,7 +248,7 @@ extension LoginStateManager {
 
         do {
             // Resolve identity for fresh DID
-            guard let identity = try? await resolver.resolveHandle(storedHandle) else {
+            guard let identity = try? await resolveIdentity(storedHandle) else {
                 logger.error("[RestoreSession] identity resolution failed")
                 clearSession()
                 return
