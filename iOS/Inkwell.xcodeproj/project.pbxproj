@@ -41,6 +41,7 @@
 		40FF21D92FE4CA3300B4A027 /* Exceptions for "Inkwell" folder in "Inkwell" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Info-Debug.plist,
 				Info.plist,
 			);
 			target = 40FF21B52FE4CA3100B4A027 /* Inkwell */;
