@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -50,8 +49,6 @@ fun WriterScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
-    var pubExpanded by remember { mutableStateOf(false) }
-    var formatExpanded by remember { mutableStateOf(false) }
     var showCredits by remember { mutableStateOf(false) }
     var showDocumentPicker by remember { mutableStateOf(false) }
     var pendingImage by remember { mutableStateOf<ImageUploadSanitizer.Output?>(null) }
@@ -172,15 +169,6 @@ fun WriterScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.writer_write_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onSignOut) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.Logout,
-                            contentDescription = stringResource(R.string.writer_sign_out),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                },
                 actions = {
                     IconButton(onClick = { showCredits = true }) {
                         Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.writer_about))
@@ -218,33 +206,13 @@ fun WriterScreen(
                     Text(stringResource(R.string.writer_create_publication))
                 }
             } else {
-                // Publication picker
-                Box {
-                    OutlinedButton(
-                        onClick = { pubExpanded = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            uiState.selectedPublication?.name ?: stringResource(R.string.writer_select_publication),
-                            modifier = Modifier.weight(1f),
-                        )
-                        Icon(Icons.Outlined.ArrowDropDown, contentDescription = null)
-                    }
-                    DropdownMenu(
-                        expanded = pubExpanded,
-                        onDismissRequest = { pubExpanded = false },
-                    ) {
-                        uiState.publications.forEach { pub ->
-                            DropdownMenuItem(
-                                text = { Text(pub.name) },
-                                onClick = {
-                                    viewModel.selectPublication(pub)
-                                    pubExpanded = false
-                                },
-                            )
-                        }
-                    }
-                }
+                WriterDropdownField(
+                    label = stringResource(R.string.writer_publication),
+                    value = uiState.selectedPublication?.name ?: stringResource(R.string.writer_select_publication),
+                    options = uiState.publications,
+                    optionLabel = { it.name },
+                    onSelect = viewModel::selectPublication,
+                )
                 TextButton(onClick = { viewModel.showCreateDialog() }) {
                     Icon(Icons.Outlined.Add, contentDescription = null, Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
@@ -278,7 +246,7 @@ fun WriterScreen(
 
             if (uiState.editingDocumentUri != null) {
                 Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -337,33 +305,15 @@ fun WriterScreen(
                 )
             }
 
-            // Format picker
-            // Format picker (disabled when editing existing document)
-            val isFormatLocked = uiState.editingDocumentUri != null
-            Box {
-                OutlinedButton(
-                    onClick = { if (!isFormatLocked) formatExpanded = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isFormatLocked,
-                ) {
-                    Text(uiState.selectedFormat, modifier = Modifier.weight(1f))
-                    Icon(Icons.Outlined.ArrowDropDown, contentDescription = null)
-                }
-                DropdownMenu(
-                    expanded = formatExpanded,
-                    onDismissRequest = { formatExpanded = false },
-                ) {
-                    formats.forEach { format ->
-                        DropdownMenuItem(
-                            text = { Text(format) },
-                            onClick = {
-                                viewModel.selectFormat(format)
-                                formatExpanded = false
-                            },
-                        )
-                    }
-                }
-            }
+            // An existing document keeps the format it was published in.
+            WriterDropdownField(
+                label = stringResource(R.string.writer_format),
+                value = uiState.selectedFormat,
+                options = formats,
+                optionLabel = { it },
+                onSelect = viewModel::selectFormat,
+                enabled = uiState.editingDocumentUri == null,
+            )
 
             OutlinedTextField(
                 value = uiState.title, onValueChange = { viewModel.onTitleChanged(it) },
@@ -457,7 +407,7 @@ fun WriterScreen(
             // Live preview
             if (uiState.showPreview && uiState.markdown.isNotBlank()) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp, max = 400.dp),
                 ) {
