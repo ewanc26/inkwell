@@ -4,7 +4,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 enum ImageUploadSanitizer {
-    private static let maxInputBytes = 10 * 1024 * 1024
+    private nonisolated static let maxInputBytes = 10 * 1024 * 1024
 
     enum Failure: LocalizedError {
         case invalidImage

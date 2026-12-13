@@ -265,7 +265,8 @@ final class WriterViewModel {
             path = document.path ?? ""
             loadMetadata(from: document)
 
-            if let siteURI = document.site as? String {
+            do {
+                let siteURI = document.site
                 if let matchingPub = publications.first(where: { $0.uri == siteURI }) {
                     selectedPublication = matchingPub
                 }

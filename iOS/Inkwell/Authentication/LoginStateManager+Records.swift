@@ -18,7 +18,7 @@ private let userLexiconAppURI = "https://inkwell.ewancroft.uk"
 /// same reason as the constants above: switch to the shared constant once the xcframework
 /// consuming this change is rebuilt. Internal rather than file-private because the Writer's
 /// spill logic measures against the same ceiling.
-let maxDocumentRecordBytes = 900 * 1024
+nonisolated let maxDocumentRecordBytes = 900 * 1024
 
 internal struct DecodedCreateRecordResponse {
     let reference: ComAtprotoLexicon.Repository.StrongReference

@@ -70,7 +70,7 @@ struct DocumentPickerSheet: View {
 
             documents = records.records.compactMap { record in
                 guard let value = record.value,
-                      let doc = try? value.getRecord(ofType: SiteStandardLexicon.DocumentRecord.self) else {
+                      let doc = value.getRecord(ofType: SiteStandardLexicon.DocumentRecord.self) else {
                     return nil
                 }
                 return (record.uri, doc.title)
