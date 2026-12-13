@@ -6,9 +6,8 @@
       own top bars and navigation. Actual colour scheme is applied at
       runtime by ui/theme/Theme.kt's InkwellTheme composable.
 
-      The window background matches the iOS LaunchBackground colorset
-      (white in light mode) so the launch transition feels seamless.
-      The values-night override switches to paper_dark for dark mode.
+      The window background matches the app's surface colour so launch does
+      not flash. The values-night override switches to paper_dark.
     -->
     <style name="Theme.Inkwell" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/paper_light</item>

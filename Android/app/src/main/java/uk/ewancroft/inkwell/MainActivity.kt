@@ -11,7 +11,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -171,9 +169,6 @@ class MainActivity : ComponentActivity() {
             }
 
             InkwellTheme {
-                val isDark = LocalForceDarkTheme.current ?: isSystemInDarkTheme()
-                val splashBg = if (isDark) Color(0xFF000000) else Color(0xFFFFFFFF)
-                val splashMarkColor = if (isDark) Color(0xFFFFFFFF) else Color(0xFF000000)
                 Box(Modifier.fillMaxSize()) {
                     when {
                         authState is AuthUiState.Loading -> {
@@ -205,13 +200,13 @@ class MainActivity : ComponentActivity() {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(splashBg)
+                                .background(MaterialTheme.colorScheme.background)
                                 .graphicsLayer(alpha = splashOpacity.value),
                             contentAlignment = Alignment.Center,
                         ) {
                             InkwellMark(
                                 modifier = Modifier.height(48.dp),
-                                color = splashMarkColor,
+                                color = MaterialTheme.colorScheme.onBackground,
                             )
                         }
                     }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Splash / launch background matching iOS LaunchBackground colorset:
-         pure white in light mode, pure black in dark mode. -->
-    <color name="paper_light">#FFFFFF</color>
-    <color name="paper_dark">#000000</color>
+    <!-- Launch background, matching the app's fallback Material surface
+         (InkwellColorSchemes.kt) in light and dark mode. -->
+    <color name="paper_light">#F8FBF0</color>
+    <color name="paper_dark">#11140F</color>
 </resources>
