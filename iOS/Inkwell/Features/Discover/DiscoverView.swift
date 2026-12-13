@@ -6,8 +6,9 @@
 //  results provide discovery metadata; Inkwell reads the authoritative record
 //  directly from the author's PDS before rendering or subscribing.
 //
-//  RemoteDocumentView lives in RemoteDocumentView.swift; the search result
-//  row views live in DiscoverSearchRows.swift.
+//  Navigation lives in DiscoverTab.swift; RemoteDocumentView lives in
+//  RemoteDocumentView.swift; the search result row views live in
+//  DiscoverSearchRows.swift.
 //
 
 import SwiftUI
@@ -31,7 +32,8 @@ struct DiscoverView: View {
     @Environment(LoginStateManager.self) private var loginStateManager
     @Environment(ConnectivityMonitor.self) private var connectivityMonitor
 
-    @Binding var path: NavigationPath
+    /// Opens a search result in whichever layout hosts this view.
+    let open: (DiscoverSelection) -> Void
     @State private var query = ""
     @State private var scope: DiscoverSearchScope = .documents
     @State private var results: [ReaderSearchResult] = []
@@ -58,7 +60,7 @@ struct DiscoverView: View {
                         Section("Publications") {
                             ForEach(publications) { publication in
                                 Button {
-                                    path.append(publication)
+                                    open(.publication(publication))
                                 } label: {
                                     PublicationDiscoveryRow(publication: publication)
                                 }
@@ -80,7 +82,7 @@ struct DiscoverView: View {
                             ForEach(results) { result in
                                 if result.isStandardSiteDocument {
                                     Button {
-                                        path.append(result.uri)
+                                        open(.document(uri: result.uri))
                                     } label: {
                                         DocumentSearchRow(result: result)
                                     }

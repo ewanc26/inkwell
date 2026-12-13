@@ -387,6 +387,7 @@ struct ReadView: View {
             .background(backgroundColor)
         }
         .scrollContentBackground(.hidden)
+        .readerScrollMemory(key: documentURI)
         // The ScrollView's own content background only covers its content
         // area, leaving the system's default (light) background showing
         // through the status bar / nav bar safe area above it on dark
