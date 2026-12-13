@@ -76,7 +76,7 @@ fun BskyPostBlock(block: LeafletBlock, onNavigateToDocument: (String) -> Unit = 
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         when {
             isLoading -> {
@@ -221,7 +221,7 @@ private fun QuotedPostCard(record: uk.ewancroft.inkwell.data.model.bluesky.BSkyE
     val quotedAuthorName = record.author?.displayName ?: stringResource(R.string.reader_unknown_author)
     val quotedPostByDescription = stringResource(R.string.reader_quoted_post_by, quotedAuthorName)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.semantics(mergeDescendants = true) {
             contentDescription = quotedPostByDescription
         },

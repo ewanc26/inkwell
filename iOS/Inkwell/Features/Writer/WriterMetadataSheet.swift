@@ -81,9 +81,10 @@ struct WriterMetadataSheet: View {
                     viewModel.removeCoverImage()
                 }
             }
+            let hasCoverImage = viewModel.coverImage != nil
             PhotosPicker(selection: $coverPhoto, matching: .images, photoLibrary: .shared()) {
                 Label(
-                    viewModel.coverImage == nil ? "Choose Cover Image" : "Replace Cover Image",
+                    !hasCoverImage ? "Choose Cover Image" : "Replace Cover Image",
                     systemImage: "photo"
                 )
             }

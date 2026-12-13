@@ -111,10 +111,10 @@ final class LoginStateManager {
     func appCredentials(adding extraScopes: [String]) -> AppCredentials {
         let rawScopes = InkwellOAuthScopes.requested() + extraScopes
         return AppCredentials(
-            clientId: "https://inkwell.ewancroft.uk/client-metadata.json",
+            clientId: DevPLCDirectory.clientID ?? "https://inkwell.ewancroft.uk/client-metadata.json",
             clientPassword: "",
             scopes: rawScopes.map(formEncodeScope),
-            callbackURL: URL(string: "uk.ewancroft.inkwell:/callback")!
+            callbackURL: DevPLCDirectory.callbackURL ?? URL(string: "uk.ewancroft.inkwell:/callback")!
         )
     }
 

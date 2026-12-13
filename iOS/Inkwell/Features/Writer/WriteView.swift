@@ -204,41 +204,7 @@ struct WriteView: View {
 
                     // MARK: - Markdown editor + preview
                     Section {
-                        VStack(spacing: 0) {
-                            // Editor
-                            TextEditor(text: $viewModel.markdown, selection: $markdownSelection)
-                                .frame(minHeight: 200)
-                                .font(.body.monospaced())
-                                .textInputAutocapitalization(.sentences)
-                                .scrollContentBackground(.visible)
-
-                            if viewModel.showPreview {
-                                Divider()
-
-                                // Live preview
-                                ScrollView {
-                                    MarkdownRendererView(
-                                        markdown: viewModel.markdown,
-                                        theme: ReaderTheme(colorScheme: colorScheme)
-                                    )
-                                    .padding(12)
-                                }
-                                .frame(minHeight: 200, maxHeight: 400)
-                                .background(Color(.tertiarySystemBackground))
-                            }
-                        }
-                        .overlay(alignment: .topTrailing) {
-                            Button {
-                                viewModel.showPreview.toggle()
-                            } label: {
-                                Image(systemName: viewModel.showPreview ? "eye.slash" : "eye")
-                                    .font(.caption)
-                                    .padding(6)
-                                    .background(.ultraThinMaterial)
-                                    .clipShape(Circle())
-                            }
-                            .padding(4)
-                        }
+                        WriterEditorPane(viewModel: viewModel, markdownSelection: $markdownSelection)
                     } header: {
                         HStack {
                             Text("Content")

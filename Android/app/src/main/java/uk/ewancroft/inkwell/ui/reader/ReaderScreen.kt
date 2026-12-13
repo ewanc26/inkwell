@@ -4,10 +4,10 @@ import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import uk.ewancroft.inkwell.ui.components.InkwellMark
 import uk.ewancroft.inkwell.ui.components.NotificationsDialog
 import uk.ewancroft.inkwell.ui.components.SettingsDialog
@@ -55,6 +55,7 @@ fun ReaderScreen(
         stringResource(R.string.reader_tab_bookmarks),
     )
 
+    var showMoreMenu by remember { mutableStateOf(false) }
     var showCredits by remember { mutableStateOf(false) }
     var showTipPrompt by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
@@ -138,7 +139,7 @@ fun ReaderScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            TopAppBar(
                 title = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -148,16 +149,7 @@ fun ReaderScreen(
                             modifier = Modifier.height(20.dp),
                             color = MaterialTheme.colorScheme.onBackground,
                         )
-                        Text(stringResource(R.string.reader_title), style = MaterialTheme.typography.titleLarge)
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onSignOut) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.Logout,
-                            contentDescription = stringResource(R.string.reader_sign_out),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
+                        Text(stringResource(R.string.reader_title))
                     }
                 },
                 actions = {
@@ -176,14 +168,31 @@ fun ReaderScreen(
                             Icon(Icons.Outlined.Notifications, contentDescription = stringResource(R.string.reader_notifications))
                         }
                     }
-                    IconButton(onClick = { showCredits = true }) {
-                        Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.reader_about))
-                    }
                     IconButton(onClick = { showSettings = true }) {
                         Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.reader_settings))
                     }
-                    IconButton(onClick = { viewModel.loadData() }) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.reader_refresh))
+                    Box {
+                        IconButton(onClick = { showMoreMenu = true }) {
+                            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.reader_more_options))
+                        }
+                        DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.reader_refresh)) },
+                                leadingIcon = { Icon(Icons.Outlined.Refresh, contentDescription = null) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    viewModel.loadData()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.reader_about)) },
+                                leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    showCredits = true
+                                },
+                            )
+                        }
                     }
                 },
             )
@@ -200,6 +209,7 @@ fun ReaderScreen(
                         selected = uiState.selectedTab == index,
                         onClick = { viewModel.selectTab(index) },
                         text = { Text(title) },
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

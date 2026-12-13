@@ -229,20 +229,14 @@ fun HeaderBlock(block: LeafletBlock, modifier: Modifier = Modifier, textAlign: T
 @Composable
 fun ParagraphBlock(block: LeafletBlock, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
     if (block.type == LeafletTypes.BLOCKS_BLOCKQUOTE) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.width(4.dp).height(40.dp).background(MaterialTheme.colorScheme.primary)
-            )
-            Spacer(Modifier.width(8.dp))
-            FacetedText(
-                text = block.plaintext ?: "",
-                facets = block.facets,
-                style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = textAlign,
-                onLinkClick = { url, ctx -> openUrl(ctx, url) }
-            )
-        }
+        FacetedText(
+            text = block.plaintext ?: "",
+            facets = block.facets,
+            style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+            modifier = modifier.fillMaxWidth().quoteBar(MaterialTheme.colorScheme.primary),
+            textAlign = textAlign,
+            onLinkClick = { url, ctx -> openUrl(ctx, url) }
+        )
     } else {
         FacetedText(
             text = block.plaintext ?: "",
@@ -259,7 +253,7 @@ fun ParagraphBlock(block: LeafletBlock, modifier: Modifier = Modifier, textAlign
 fun CodeBlock(block: LeafletBlock) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(Modifier.padding(12.dp)) {
             val language = block.language?.let { " | $it" } ?: ""
@@ -325,7 +319,7 @@ fun ImageBlock(block: LeafletBlock, authorDid: String, onLoadImage: suspend (Str
 fun WebsiteEmbedBlock(block: LeafletBlock) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(Modifier.padding(12.dp)) {
             if (block.websiteTitle != null) {
@@ -372,7 +366,7 @@ fun IframeEmbedBlock(block: LeafletBlock) {
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         AndroidView(
             factory = { context ->
@@ -456,7 +450,7 @@ fun DividerBlock() {
 fun PageBlock(block: LeafletBlock) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(
             Modifier.padding(12.dp),
@@ -477,7 +471,7 @@ fun PageBlock(block: LeafletBlock) {
 fun PostsListBlock(block: LeafletBlock) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -522,7 +516,7 @@ fun PostsListBlock(block: LeafletBlock) {
 fun SignupBlock() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(
             Modifier.padding(12.dp),

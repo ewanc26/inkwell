@@ -200,3 +200,9 @@ private extension Color {
         )
     }
 }
+
+extension ReaderTheme {
+    /// True when the theme background is dark. Only dark backgrounds are
+    /// carried up under the status bar; light ones leave the system bar alone.
+    var hasDarkBackground: Bool { background.isPerceptuallyDark }
+}

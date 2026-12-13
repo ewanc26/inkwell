@@ -266,7 +266,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
-                accentColor = customisation.accentColorHex.flatMap(Color.init(hex:))
+                accentColor = customisation.accentColorHex.flatMap { Color(hex: $0) }
             }
             .task(id: loginStateManager.currentDID) {
                 await offlineMutationStore.refresh(accountDID: loginStateManager.currentDID)

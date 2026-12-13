@@ -7,9 +7,12 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -99,9 +102,14 @@ class InkwellNavHostTest {
         setNavHost(initiallyAuthenticated = true)
         composeRule.onNodeWithText(string(R.string.reader_title)).assertIsDisplayed()
 
-        composeRule.onNodeWithContentDescription(string(R.string.reader_sign_out))
+        composeRule.onNodeWithContentDescription(string(R.string.reader_settings)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_sign_out))
+            .performScrollTo()
             .assert(hasClickAction())
             .performClick()
+        // Signing out asks first; the dialog's button shares the row's label.
+        composeRule.onNodeWithText(string(R.string.settings_sign_out_title)).assertIsDisplayed()
+        composeRule.onAllNodesWithText(string(R.string.settings_sign_out)).onLast().performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(string(R.string.auth_continue)).assertIsDisplayed()
@@ -115,7 +123,7 @@ class InkwellNavHostTest {
         composeRule.onNodeWithText(Screen.Discover.label).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(string(R.string.discover_search)).assertExists()
+        composeRule.onNodeWithText(string(R.string.discover_publications)).assertExists()
         composeRule.onNodeWithText(string(R.string.discover_search_hint)).assertExists()
     }
 

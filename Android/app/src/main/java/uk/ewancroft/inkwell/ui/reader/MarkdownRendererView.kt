@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -68,6 +69,7 @@ fun MarkdownRendererView(
     markdown: String,
     foregroundColor: Color = Color.Unspecified,
     accentColor: Color = MaterialTheme.colorScheme.primary,
+    horizontalPadding: Dp = 16.dp,
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -92,7 +94,7 @@ fun MarkdownRendererView(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = horizontalPadding),
     ) {
         for (block in blocks) {
             when (block) {
@@ -166,27 +168,16 @@ fun MarkdownRendererView(
                 }
 
                 is MarkdownBlock.Blockquote -> {
-                    Column(
+                    LinkAwareText(
+                        text = renderInline(block.text, bodyColor, accentColor, uriHandler, underlineLinks),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic).maybeBold(),
+                        color = bodyColor.copy(alpha = 0.75f),
+                        lineHeight = 24.sp,
                         modifier = Modifier
+                            .padding(vertical = 8.dp)
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                    ) {
-                        HorizontalDivider(
-                            color = accentColor,
-                            modifier = Modifier
-                                .padding(start = 0.dp)
-                                .height(2.dp),
-                        )
-                        LinkAwareText(
-                            text = renderInline(block.text, bodyColor, accentColor, uriHandler, underlineLinks),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic).maybeBold(),
-                            color = mutedColor,
-                            lineHeight = 24.sp,
-                            modifier = Modifier
-                                .padding(start = 16.dp, top = 8.dp)
-                                .fillMaxWidth(),
-                        )
-                    }
+                            .quoteBar(accentColor),
+                    )
                 }
 
                 is MarkdownBlock.Image -> {

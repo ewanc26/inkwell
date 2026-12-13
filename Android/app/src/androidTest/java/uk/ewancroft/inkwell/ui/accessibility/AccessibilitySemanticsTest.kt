@@ -14,6 +14,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -108,11 +109,9 @@ class AccessibilitySemanticsTest {
         setContentAtFontScale(1f) { ReaderScreen() }
 
         val iconOnlyActions = listOf(
-            R.string.reader_sign_out,
             R.string.reader_notifications,
-            R.string.reader_about,
             R.string.reader_settings,
-            R.string.reader_refresh,
+            R.string.reader_more_options,
         )
         for (action in iconOnlyActions) {
             composeRule.onNodeWithContentDescription(string(action))
@@ -120,17 +119,24 @@ class AccessibilitySemanticsTest {
                 .assert(hasClickAction())
                 .assert(hasAccessibleName)
         }
+
+        composeRule.onNodeWithContentDescription(string(R.string.reader_more_options)).performClick()
+        for (action in listOf(R.string.reader_refresh, R.string.reader_about)) {
+            composeRule.onNodeWithText(string(action))
+                .assertExists()
+                .assert(hasClickAction())
+        }
     }
 
     @Test
     fun readerTopBarActionsStayNamedAtTheLargestFontScale() {
         setContentAtFontScale(LARGEST_FONT_SCALE) { ReaderScreen() }
 
-        composeRule.onNodeWithContentDescription(string(R.string.reader_sign_out))
+        composeRule.onNodeWithContentDescription(string(R.string.reader_settings))
             .assertExists()
             .assert(hasClickAction())
             .assert(hasAccessibleName)
-        composeRule.onNodeWithContentDescription(string(R.string.reader_refresh))
+        composeRule.onNodeWithContentDescription(string(R.string.reader_more_options))
             .assertExists()
             .assert(hasClickAction())
             .assert(hasAccessibleName)

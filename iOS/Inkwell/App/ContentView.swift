@@ -138,15 +138,7 @@ struct ContentView: View {
             .badge(notificationManager.unreadCount)
 
             Tab("Discover", systemImage: "safari", value: InkwellTab.discover) {
-                NavigationStack(path: $discoverPath) {
-                    DiscoverView(path: $discoverPath)
-                        .navigationDestination(for: String.self) { documentURI in
-                            RemoteDocumentView(documentURI: documentURI)
-                        }
-                        .navigationDestination(for: PublicationResult.self) { publication in
-                            PublicationDetailView(publication: publication, path: $discoverPath)
-                        }
-                }
+                DiscoverTab(path: $discoverPath)
             }
 
             Tab("Write", systemImage: "square.and.pencil", value: InkwellTab.writer) {
@@ -197,7 +189,7 @@ struct ContentView: View {
 private struct MinimizeTabBarOnScrollDown: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.tabBarMinimizeBehavior(.onScrollDown)
+            content.tabBarMinimizeBehavior(.never)
         } else {
             content
         }

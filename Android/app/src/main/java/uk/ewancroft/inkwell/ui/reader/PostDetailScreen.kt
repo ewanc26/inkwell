@@ -23,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -61,16 +60,24 @@ fun PostDetailScreen(
     val sharePostTitle = stringResource(R.string.reader_share_post)
     var reportTarget by remember { mutableStateOf<PostReportTarget?>(null) }
     var showMoreMenu by remember { mutableStateOf(false) }
-    val readerTheme = remember(uiState.documentTheme, uiState.publicationTheme, uiState.basicTheme, isDarkTheme) {
+    val hasPublicationTheme =
+        uiState.documentTheme != null || uiState.publicationTheme != null || uiState.basicTheme != null
+    val increaseContrast = uk.ewancroft.inkwell.util.AccessibilityPreferences.getIncreaseContrast(context)
+    val accentOverride = uk.ewancroft.inkwell.util.CustomisationPreferences.getAccentColorRgbInt(context)
+    val colorScheme = MaterialTheme.colorScheme
+    val readerTheme = remember(uiState.documentTheme, uiState.publicationTheme, uiState.basicTheme, isDarkTheme, colorScheme, accentOverride, increaseContrast) {
         ReaderTheme.resolve(
             documentTheme = uiState.documentTheme,
             publicationTheme = uiState.publicationTheme,
             basicTheme = uiState.basicTheme,
             isDarkTheme = isDarkTheme,
-            overrideAccentRgb = uk.ewancroft.inkwell.util.CustomisationPreferences.getAccentColorRgbInt(context),
+            overrideAccentRgb = accentOverride,
             overrideFontFamily = uk.ewancroft.inkwell.util.CustomisationPreferences.getFontFamilyOverride(context),
-            increaseContrast = uk.ewancroft.inkwell.util.AccessibilityPreferences.getIncreaseContrast(context),
-        )
+            increaseContrast = increaseContrast,
+        ).let {
+            if (hasPublicationTheme || increaseContrast) it
+            else it.withAppColors(colorScheme, keepAccent = accentOverride != null)
+        }
     }
 
     LaunchedEffect(uri) {
@@ -103,6 +110,7 @@ fun PostDetailScreen(
         uiState.reportConfirmation?.let { snackbarHostState.showSnackbar(it); viewModel.dismissReportConfirmation() }
     }
 
+    ReaderMaterialTheme(readerTheme) {
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
@@ -193,7 +201,6 @@ fun PostDetailScreen(
                 },
             )
         },
-        containerColor = if (readerTheme.background != Color.Unspecified) readerTheme.background else MaterialTheme.colorScheme.background,
     ) { padding ->
         Column(Modifier.padding(padding)) {
             if (uiState.isCached && !uiState.isLoading) CachedDetailBanner()
@@ -231,6 +238,8 @@ fun PostDetailScreen(
                 )
             }
         }
+    }
+
     }
 
     reportTarget?.let { target ->

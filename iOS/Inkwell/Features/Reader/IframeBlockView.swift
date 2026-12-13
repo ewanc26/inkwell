@@ -77,8 +77,8 @@ struct IframeBlockView: UIViewRepresentable {
         @available(iOS 15.0, *)
         func webView(
             _ webView: WKWebView,
-            requestMediaCapturePermissionFor origin: WKSecurityOrigin,
-            initiatedByFrame frame: WKFrameInfo,
+            decideMediaCapturePermissionsFor origin: WKSecurityOrigin,
+            initiatedBy frame: WKFrameInfo,
             type: WKMediaCaptureType
         ) async -> WKPermissionDecision {
             .deny

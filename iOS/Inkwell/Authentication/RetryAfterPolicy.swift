@@ -1,7 +1,7 @@
 import Foundation
 
 enum RetryAfterPolicy {
-    static let maxDelay: TimeInterval = 60
+    nonisolated static let maxDelay: TimeInterval = 60
 
     static func delay(for header: String?, attempt: Int, now: Date = Date()) -> TimeInterval {
         let value = header?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

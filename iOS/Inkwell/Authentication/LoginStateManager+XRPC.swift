@@ -19,8 +19,14 @@ private enum XRPCResponseLimits {
 internal func didDocumentURL(for did: String) -> URL? {
     if did.hasPrefix("did:plc:") {
         var components = URLComponents()
-        components.scheme = "https"
-        components.host = "plc.directory"
+        if let base = DevPLCDirectory.baseURL, let host = base.host {
+            components.scheme = base.scheme
+            components.host = host
+            components.port = base.port
+        } else {
+            components.scheme = "https"
+            components.host = "plc.directory"
+        }
         components.path = "/\(did)"
         return components.url
     }
@@ -289,7 +295,7 @@ extension LoginStateManager {
         }
 
         // Handle — resolve via ATResolve.
-        let identity = try await resolver.resolveHandle(did)
+        let identity = try await resolveIdentity(did)
         guard let pdsString = identity?.serviceEndpoint,
               let url = URL(string: pdsString) else {
             throw LoginError.pdsResolutionFailed
