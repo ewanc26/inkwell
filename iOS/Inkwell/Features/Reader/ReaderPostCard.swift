@@ -37,6 +37,9 @@ struct ReaderPostCard: View {
     private var foreground: Color { theme.foreground }
     private var accent: Color { theme.accent }
     private var usesAccessibilityTextLayout: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var hasAuthorRow: Bool {
+        item.authorProfile?.avatar != nil || item.authorProfile?.displayName != nil
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -51,6 +54,7 @@ struct ReaderPostCard: View {
             }
 
             VStack(alignment: .leading, spacing: 9) {
+                if hasAuthorRow {
                 HStack(spacing: 10) {
                     if let avatarURL = item.authorProfile?.avatar.flatMap({ URL(string: $0) }) {
                         AsyncImage(url: avatarURL) { phase in
@@ -77,6 +81,7 @@ struct ReaderPostCard: View {
                     }
                 }
                 .frame(minHeight: reservesOverflowSpace ? 44 : 0, alignment: .leading)
+                }
 
                 Text(document.title)
                     .font(theme.headingFont(.title3, weight: .bold))
@@ -98,8 +103,12 @@ struct ReaderPostCard: View {
                     compactMetadata
                 }
             }
-            .padding(16)
+            // Without an author row, keep the text clear of the overflow button.
+            .padding(.leading, 16)
+            .padding(.vertical, 16)
+            .padding(.trailing, reservesOverflowSpace && !hasAuthorRow ? 56 : 16)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(background)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
@@ -125,12 +134,9 @@ struct ReaderPostCard: View {
                     .foregroundStyle(accent)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
             }
-            Spacer(minLength: 8)
-            Image(systemName: "arrow.up.right")
-                .accessibilityHidden(true)
         }
         .font(.caption)
-        .foregroundStyle(foreground.opacity(0.55))
+        .foregroundStyle(foreground.opacity(0.7))
     }
 
     private var accessibilityMetadata: some View {
@@ -148,7 +154,7 @@ struct ReaderPostCard: View {
             }
         }
         .font(.caption)
-        .foregroundStyle(foreground.opacity(0.55))
+        .foregroundStyle(foreground.opacity(0.7))
     }
 
     private var formattedDate: String {

@@ -200,6 +200,7 @@ struct BrowseDocumentsView: View {
                                 reportMenu(for: item)
                                     .padding(10)
                             }
+                            .frame(maxWidth: .infinity)
                         case .warning, .hidden:
                             ModeratedReaderPostCard(
                                 presentation: store.moderationPresentation(for: item),
@@ -323,6 +324,7 @@ struct BrowseDocumentsView: View {
                                 reportMenu(for: item)
                                     .padding(10)
                             }
+                            .frame(maxWidth: .infinity)
                         case .warning, .hidden:
                             ModeratedReaderPostCard(
                                 presentation: store.moderationPresentation(for: item),
