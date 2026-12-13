@@ -393,10 +393,14 @@ struct ReadView: View {
         // The ScrollView's own content background only covers its content
         // area, leaving the system's default (light) background showing
         // through the status bar / nav bar safe area above it on dark
-        // themes. Extend the theme color there too, so it reaches the
-        // screen edge — the Liquid Glass back button adapts to whatever's
-        // behind it on its own, no light patch needed.
-        .background(backgroundColor.ignoresSafeArea(edges: .top))
+        // themes. Extend dark theme colours there so they reach the screen
+        // edge. Light themes leave the safe area to the system, so a light
+        // publication colour doesn't show as a white patch behind the clock.
+        .background {
+            if theme.hasDarkBackground {
+                backgroundColor.ignoresSafeArea(edges: .top)
+            }
+        }
         // The bar used to be titleless. Naming the publication there is what
         // a reader is expected to do — the article's own title is already
         // set in type below, so repeating it would just be noise.
