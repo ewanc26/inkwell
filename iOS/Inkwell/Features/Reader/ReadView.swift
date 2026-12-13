@@ -266,6 +266,7 @@ struct ReadView: View {
             if previousItem != nil || nextItem != nil {
                 Divider()
                     .padding(.vertical, 4)
+                    .padding(.horizontal, 20)
 
                 HStack(spacing: 12) {
                     if let prev = previousItem {
@@ -317,6 +318,7 @@ struct ReadView: View {
                         .buttonStyle(.plain)
                     }
                 }
+                .padding(.horizontal, 20)
                 .frame(maxWidth: theme.pageWidth)
             }
 
