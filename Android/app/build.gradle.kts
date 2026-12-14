@@ -225,7 +225,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 
     // -- Instrumentation tests (app/src/androidTest) --
     // Real Activity lifecycle, real Compose, real Hilt graph — the things
