@@ -24,7 +24,7 @@ androidx-test-ext-junit = "1.2.1"
 
 coil = "2.7.0"
 
-hilt = "2.60.1"
+hilt = "2.61"
 hilt-navigation-compose = "1.2.0"
 
 browser = "1.8.0"
