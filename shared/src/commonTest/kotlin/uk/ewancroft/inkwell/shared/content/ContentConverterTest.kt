@@ -1,5 +1,6 @@
 package uk.ewancroft.inkwell.shared.content
 
+import uk.ewancroft.inkwell.shared.markdown.ColumnAlignment
 import uk.ewancroft.inkwell.shared.markdown.MarkdownBlock
 import uk.ewancroft.inkwell.shared.markdown.MarkdownSerializer
 import kotlin.test.Test
@@ -452,4 +453,76 @@ class ContentConverterTest {
 
     // Helper to avoid unused warning
     private fun writeOrderedList(content: Map<String, Any?>): Map<String, Any?> = content
+
+    // ── Leaflet Tables ──────────────────────────────────────────────────
+
+    @Test
+    fun leafletTableWriteProducesTableBlock() {
+        val markdown = "| Who | Likes |\n| :--- | ---: |\n| Jared | **music** |"
+        val content = LeafletContentConverter.fromMarkdown(markdown).content
+        @Suppress("UNCHECKED_CAST")
+        val page = (content["pages"] as List<Map<String, Any?>>)[0]
+        @Suppress("UNCHECKED_CAST")
+        val block = (page["blocks"] as List<Map<String, Any?>>)[0]["block"] as Map<String, Any?>
+        assertEquals(LeafletTypes.BLOCKS_TABLE, block["\$type"])
+        assertEquals(true, block["headerRow"])
+        assertEquals(listOf("left", "right"), block["columnAlignments"])
+        @Suppress("UNCHECKED_CAST")
+        val rows = block["rows"] as List<Map<String, Any?>>
+        assertEquals(2, rows.size)
+        @Suppress("UNCHECKED_CAST")
+        val bodyCells = rows[1]["cells"] as List<Map<String, Any?>>
+        assertEquals("music", bodyCells[1]["plaintext"])
+        assertEquals(1, (bodyCells[1]["facets"] as List<*>).size)
+    }
+
+    @Test
+    fun leafletTableReadProducesMarkdownTable() {
+        val content = mapOf(
+            "\$type" to LeafletTypes.CONTENT,
+            "pages" to listOf(
+                mapOf(
+                    "\$type" to LeafletTypes.PAGES_LINEAR_DOCUMENT,
+                    "blocks" to listOf(
+                        mapOf(
+                            "block" to mapOf(
+                                "\$type" to LeafletTypes.BLOCKS_TABLE,
+                                "headerRow" to true,
+                                "columnAlignments" to listOf("left", "center"),
+                                "rows" to listOf(
+                                    mapOf("cells" to listOf(mapOf("plaintext" to "Name"), mapOf("plaintext" to "Score"))),
+                                    mapOf("cells" to listOf(mapOf("plaintext" to "Ada"), mapOf("plaintext" to "a|b\nc"))),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val result = LeafletContentConverter.toMarkdown(content)
+        val table = result.blocks.single() as MarkdownBlock.Table
+        assertEquals(listOf("Name", "Score"), table.header)
+        assertEquals(listOf(listOf("Ada", "a|b<br>c")), table.rows)
+        assertEquals(listOf(null, ColumnAlignment.Center), table.alignments)
+        assertEquals("| Name | Score |\n| --- | :---: |\n| Ada | a\\|b<br>c |", MarkdownSerializer.serialize(result.blocks))
+    }
+
+    @Test
+    fun leafletTableRoundTripsThroughMarkdown() {
+        val markdown = "| Who | Likes |\n| --- | ---: |\n| Jared | music |"
+        val content = LeafletContentConverter.fromMarkdown(markdown).content
+        val blocks = LeafletContentConverter.toMarkdown(content).blocks
+        assertEquals(markdown, MarkdownSerializer.serialize(blocks))
+    }
+
+    @Test
+    fun pcktTableIsKeptAsFencedMarkdown() {
+        val content = PcktContentConverter.fromMarkdown("| a | b |\n| --- | --- |\n| 1 | 2 |").content
+        @Suppress("UNCHECKED_CAST")
+        val items = content["items"] as List<Map<String, Any?>>
+        assertEquals(PcktTypes.BLOCK_CODE_BLOCK, items[0]["\$type"])
+        assertEquals("markdown", items[0]["language"])
+        assertEquals("| a | b |\n| --- | --- |\n| 1 | 2 |", items[0]["plaintext"])
+    }
+
 }
