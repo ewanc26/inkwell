@@ -217,6 +217,13 @@ public struct LeafletBlock: Codable, Equatable, Hashable, Sendable {
     public let galleryGap: Int?
     public let galleryMaxWidth: Int?
 
+    // MARK: - table
+    public let rows: [LeafletTableRow]?
+    public let headerRow: Bool?
+    public let style: String?
+    public let borders: Bool?
+    public let columnAlignments: [String]?
+
     // MARK: - Init
 
     public init(
@@ -251,7 +258,12 @@ public struct LeafletBlock: Codable, Equatable, Hashable, Sendable {
         images: [LeafletGalleryImage]? = nil,
         galleryFormat: String? = nil,
         galleryGap: Int? = nil,
-        galleryMaxWidth: Int? = nil
+        galleryMaxWidth: Int? = nil,
+        rows: [LeafletTableRow]? = nil,
+        headerRow: Bool? = nil,
+        style: String? = nil,
+        borders: Bool? = nil,
+        columnAlignments: [String]? = nil
     ) {
         self.type = type
         self.plaintext = plaintext
@@ -285,6 +297,11 @@ public struct LeafletBlock: Codable, Equatable, Hashable, Sendable {
         self.galleryFormat = galleryFormat
         self.galleryGap = galleryGap
         self.galleryMaxWidth = galleryMaxWidth
+        self.rows = rows
+        self.headerRow = headerRow
+        self.style = style
+        self.borders = borders
+        self.columnAlignments = columnAlignments
     }
 
     // MARK: - Decodable
@@ -300,6 +317,11 @@ public struct LeafletBlock: Codable, Equatable, Hashable, Sendable {
         image    = try container.decodeIfPresent(ComAtprotoLexicon.Repository.UploadBlobOutput.self, forKey: .image)
         alt      = try container.decodeIfPresent(String.self, forKey: .alt)
         facets   = try container.decodeIfPresent([LeafletFacet].self, forKey: .facets)
+        rows             = try container.decodeIfPresent([LeafletTableRow].self, forKey: .rows)
+        headerRow        = try container.decodeIfPresent(Bool.self, forKey: .headerRow)
+        style            = try container.decodeIfPresent(String.self, forKey: .style)
+        borders          = try container.decodeIfPresent(Bool.self, forKey: .borders)
+        columnAlignments = try container.decodeIfPresent([String].self, forKey: .columnAlignments)
         children = try container.decodeIfPresent([LeafletListItem].self, forKey: .children)
         startIndex = try container.decodeIfPresent(Int.self, forKey: .startIndex)
         orderedListChildren = try container.decodeIfPresent(IndirectBox<LeafletBlockContainer>.self, forKey: .orderedListChildren)
@@ -349,6 +371,11 @@ public struct LeafletBlock: Codable, Equatable, Hashable, Sendable {
         try container.encodeIfPresent(level, forKey: .level)
         try container.encodeIfPresent(language, forKey: .language)
         try container.encodeIfPresent(tex, forKey: .tex)
+        try container.encodeIfPresent(rows, forKey: .rows)
+        try container.encodeIfPresent(headerRow, forKey: .headerRow)
+        try container.encodeIfPresent(style, forKey: .style)
+        try container.encodeIfPresent(borders, forKey: .borders)
+        try container.encodeIfPresent(columnAlignments, forKey: .columnAlignments)
         try container.encodeIfPresent(image, forKey: .image)
         try container.encodeIfPresent(alt, forKey: .alt)
         try container.encodeIfPresent(facets, forKey: .facets)
@@ -400,6 +427,27 @@ public struct LeafletBlock: Codable, Equatable, Hashable, Sendable {
         case page, document
         case height, aspectRatio
         case images, format, gap, maxWidth
+        case rows, headerRow, style, borders, columnAlignments
+    }
+}
+
+/// A row of a `pub.leaflet.blocks.table`.
+public struct LeafletTableRow: Codable, Equatable, Hashable, Sendable {
+    public let cells: [LeafletTableCell]
+
+    public init(cells: [LeafletTableCell] = []) {
+        self.cells = cells
+    }
+}
+
+/// A cell of a table row: rich text with optional facets.
+public struct LeafletTableCell: Codable, Equatable, Hashable, Sendable {
+    public let plaintext: String
+    public let facets: [LeafletFacet]?
+
+    public init(plaintext: String = "", facets: [LeafletFacet]? = nil) {
+        self.plaintext = plaintext
+        self.facets = facets
     }
 }
 

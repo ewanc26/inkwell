@@ -114,6 +114,9 @@ extension ReadView {
                 }
                 .padding(.vertical, 8)
 
+            case "pub.leaflet.blocks.table":
+                renderTable(block)
+
             case "pub.leaflet.blocks.horizontalRule":
                 Divider()
                     .background(accentColor.opacity(0.2))
@@ -302,6 +305,66 @@ extension ReadView {
     }
 
     // MARK: - AttributedString Rich Text Parser
+
+    /// `pub.leaflet.blocks.table`: optional bold header row, borders, striped
+    /// body rows and per-column alignment. Columns have a fixed width so rows
+    /// line up; the table scrolls horizontally when it is wider than the view.
+    @ViewBuilder
+    func renderTable(_ block: LeafletBlock) -> some View {
+        let rows = block.rows ?? []
+        let columnCount = rows.map { $0.cells.count }.max() ?? 0
+        let hasHeader = block.headerRow == true && !rows.isEmpty
+        let header: LeafletTableRow? = hasHeader ? rows[0] : nil
+        let body: [LeafletTableRow] = hasHeader ? Array(rows.dropFirst()) : rows
+        let striped = block.style == "striped"
+        let bordered = block.borders == true
+        let alignments = block.columnAlignments ?? []
+
+        if columnCount > 0 {
+            ScrollView(.horizontal, showsIndicators: true) {
+                VStack(spacing: 0) {
+                    if let header {
+                        tableRowView(header, columnCount: columnCount, bold: true, alignments: alignments, bordered: bordered)
+                    }
+                    ForEach(Array(body.enumerated()), id: \.offset) { index, row in
+                        tableRowView(row, columnCount: columnCount, bold: false, alignments: alignments, bordered: bordered)
+                            .background(striped && index % 2 == 1 ? foregroundColor.opacity(0.05) : Color.clear)
+                    }
+                }
+            }
+            .padding(.vertical, 6)
+        }
+    }
+
+    @ViewBuilder
+    func tableRowView(_ row: LeafletTableRow, columnCount: Int, bold: Bool, alignments: [String], bordered: Bool) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<columnCount, id: \.self) { column in
+                let cell: LeafletTableCell? = column < row.cells.count ? row.cells[column] : nil
+                let (textAlignment, frameAlignment) = tableAlignment(column < alignments.count ? alignments[column] : nil)
+                Text(renderText(cell?.plaintext ?? "", facets: cell?.facets))
+                    .font(theme.bodyFont(.body))
+                    .fontWeight(bold ? .semibold : .regular)
+                    .multilineTextAlignment(textAlignment)
+                    .foregroundStyle(foregroundColor)
+                    .frame(width: 160, alignment: frameAlignment)
+                    .padding(8)
+                    .overlay {
+                        if bordered {
+                            Rectangle().stroke(foregroundColor.opacity(0.2), lineWidth: 1)
+                        }
+                    }
+            }
+        }
+    }
+
+    func tableAlignment(_ value: String?) -> (TextAlignment, Alignment) {
+        switch value {
+        case "center": return (.center, .center)
+        case "right": return (.trailing, .trailing)
+        default: return (.leading, .leading)
+        }
+    }
 
     func renderText(_ plaintext: String, facets: [LeafletFacet]?) -> AttributedString {
         var attrString = AttributedString(plaintext)

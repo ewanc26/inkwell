@@ -2,6 +2,7 @@ package uk.ewancroft.inkwell.shared.content
 
 import uk.ewancroft.inkwell.shared.facets.FacetConverter
 import uk.ewancroft.inkwell.shared.facets.FacetSchema
+import uk.ewancroft.inkwell.shared.markdown.ColumnAlignment
 import uk.ewancroft.inkwell.shared.markdown.MarkdownBlock
 import uk.ewancroft.inkwell.shared.markdown.MarkdownListItem
 import uk.ewancroft.inkwell.shared.markdown.MarkdownParser
@@ -96,6 +97,8 @@ object LeafletContentConverter {
 
             LeafletTypes.BLOCKS_HORIZONTAL_RULE -> MarkdownBlock.HorizontalRule
 
+            LeafletTypes.BLOCKS_TABLE -> tableToMarkdown(block)
+
             LeafletTypes.BLOCKS_IMAGE -> {
                 val image = block["image"] as? Map<*, *>
                 val ref = image?.get("\$link") as? String ?: ""
@@ -122,6 +125,31 @@ object LeafletContentConverter {
                 null
             }
         }
+    }
+
+    /** Leaflet table → GFM table. Line breaks inside cells become `<br>`. */
+    private fun tableToMarkdown(block: Map<String, Any?>): MarkdownBlock.Table? {
+        val rows = (block["rows"] as? List<*>)?.mapNotNull { it as? Map<*, *> } ?: return null
+        val parsed = rows.map { row ->
+            (row["cells"] as? List<*>)?.mapNotNull { cell ->
+                @Suppress("UNCHECKED_CAST")
+                (cell as? Map<String, Any?>)?.let { facetsToMarkdown(it).replace("\n", "<br>") }
+            } ?: emptyList()
+        }
+        if (parsed.isEmpty()) return null
+        val hasHeader = block["headerRow"] == true
+        val alignments = (block["columnAlignments"] as? List<*>)?.map { value ->
+            when (value) {
+                "center" -> ColumnAlignment.Center
+                "right" -> ColumnAlignment.Right
+                else -> null
+            }
+        } ?: emptyList()
+        return MarkdownBlock.Table(
+            header = if (hasHeader) parsed.first() else null,
+            rows = if (hasHeader) parsed.drop(1) else parsed,
+            alignments = alignments,
+        )
     }
 
     private fun listItemToMarkdown(item: Map<String, Any?>, depth: Int = 0): MarkdownListItem? {
@@ -267,9 +295,39 @@ object LeafletContentConverter {
             "startIndex" to block.start
         )
 
+        is MarkdownBlock.Table -> tableToJson(block)
+
         is MarkdownBlock.TaskList -> mapOf(
             "\$type" to LeafletTypes.BLOCKS_UNORDERED_LIST,
             "children" to block.items.map { listItemToJson(it, ordered = false, uploadedBlobs, task = true) }
+        )
+    }
+
+    /** GFM table → Leaflet table block. Missing cells are padded to the widest row. */
+    private fun tableToJson(block: MarkdownBlock.Table): Map<String, Any?> {
+        val allRows = listOfNotNull(block.header) + block.rows
+        val columns = allRows.maxOfOrNull { it.size } ?: 0
+        val rows = allRows.map { cells ->
+            mapOf("cells" to (0 until columns).map { index ->
+                val text = cells.getOrElse(index) { "" }.replace("<br>", "\n")
+                val (plaintext, facets) = markdownToFacets(text)
+                buildMap {
+                    put("plaintext", plaintext)
+                    if (facets.isNotEmpty()) put("facets", facets)
+                }
+            })
+        }
+        return mapOf(
+            "\$type" to LeafletTypes.BLOCKS_TABLE,
+            "rows" to rows,
+            "headerRow" to (block.header != null),
+            "columnAlignments" to (0 until columns).map { index ->
+                when (block.alignments.getOrNull(index)) {
+                    ColumnAlignment.Center -> "center"
+                    ColumnAlignment.Right -> "right"
+                    else -> "left"
+                }
+            },
         )
     }
 

@@ -79,6 +79,14 @@ object MarkdownParser {
                 continue
             }
 
+            // GFM table: header row, delimiter row, then body rows
+            if (isTableStart(lines, i)) {
+                val (table, nextI) = parseTable(lines, i)
+                blocks.add(table)
+                i = nextI
+                continue
+            }
+
             // Image (on its own line)
             if (trimmed.startsWith("![")) {
                 val closeBracket = trimmed.indexOf(']')
@@ -132,7 +140,7 @@ object MarkdownParser {
                 val l = lines[i].trim()
                 if (l.isEmpty() || l.startsWith("#") || l.startsWith(">") || l.startsWith("```") ||
                     l.startsWith("- ") || l.startsWith("* ") || l == "---" || l == "***" || l == "___" ||
-                    l.startsWith("![")
+                    l.startsWith("![") || isTableStart(lines, i)
                 ) {
                     break
                 }
@@ -145,6 +153,70 @@ object MarkdownParser {
         }
 
         return blocks
+    }
+
+    private val delimiterCell = Regex("^:?-+:?$")
+
+    /** A table starts at a pipe-separated header line followed by a matching delimiter line. */
+    private fun isTableStart(lines: List<String>, i: Int): Boolean {
+        if (i + 1 >= lines.size) return false
+        val header = lines[i].trim()
+        val delimiter = lines[i + 1].trim()
+        if (!header.contains('|') || !delimiter.contains('|')) return false
+        val delimiterCells = splitRow(delimiter)
+        return delimiterCells.size == splitRow(header).size &&
+            delimiterCells.all { delimiterCell.matches(it) }
+    }
+
+    private fun parseTable(lines: List<String>, start: Int): Pair<MarkdownBlock.Table, Int> {
+        val headerCells = splitRow(lines[start])
+        val columns = headerCells.size
+        val alignments = splitRow(lines[start + 1]).map { cell ->
+            when {
+                cell.startsWith(":") && cell.endsWith(":") -> ColumnAlignment.Center
+                cell.endsWith(":") -> ColumnAlignment.Right
+                cell.startsWith(":") -> ColumnAlignment.Left
+                else -> null
+            }
+        }
+        val rows = mutableListOf<List<String>>()
+        var i = start + 2
+        while (i < lines.size && lines[i].trim().isNotEmpty() && lines[i].contains('|')) {
+            val cells = splitRow(lines[i])
+            rows.add(List(columns) { cells.getOrElse(it) { "" } })
+            i++
+        }
+        // A header row of blanks is how tables without a header are written
+        val header = headerCells.takeIf { cells -> cells.any { it.isNotEmpty() } }
+        return MarkdownBlock.Table(header = header, rows = rows, alignments = alignments) to i
+    }
+
+    /** Splits a table row on unescaped pipes, dropping the outer pipes. `\|` is a literal pipe. */
+    private fun splitRow(line: String): List<String> {
+        var text = line.trim()
+        if (text.startsWith("|")) text = text.substring(1)
+        if (text.endsWith("|") && !text.endsWith("\\|")) text = text.dropLast(1)
+        val cells = mutableListOf<String>()
+        val current = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            when {
+                c == '\\' && i + 1 < text.length && text[i + 1] == '|' -> {
+                    current.append('|')
+                    i += 2
+                    continue
+                }
+                c == '|' -> {
+                    cells.add(current.toString().trim())
+                    current.clear()
+                }
+                else -> current.append(c)
+            }
+            i++
+        }
+        cells.add(current.toString().trim())
+        return cells
     }
 
     private fun parseList(

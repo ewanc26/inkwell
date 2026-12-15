@@ -36,6 +36,8 @@ object MarkdownSerializer {
             listItemToString(item, "${block.start + idx}. ")
         }.joinToString("\n")
 
+        is MarkdownBlock.Table -> tableToString(block)
+
         is MarkdownBlock.TaskList -> block.items.map { item ->
             val checkbox = when {
                 item.checked == true -> "[x] "
@@ -44,6 +46,28 @@ object MarkdownSerializer {
             }
             "- $checkbox${item.text}"
         }.joinToString("\n")
+    }
+
+    /**
+     * GFM table text. A table without a header gets a blank header row, since
+     * GFM requires one. Pipes in cells are escaped and newlines become spaces.
+     */
+    fun tableToString(block: MarkdownBlock.Table): String {
+        val columns = maxOf(block.header?.size ?: 0, block.rows.maxOfOrNull { it.size } ?: 0, 1)
+        fun row(cells: List<String>): String =
+            (0 until columns).joinToString(" | ", prefix = "| ", postfix = " |") { index ->
+                cells.getOrElse(index) { "" }.replace("|", "\\|").replace("\n", " ")
+            }
+        val delimiter = (0 until columns).joinToString(" | ", prefix = "| ", postfix = " |") { index ->
+            when (block.alignments.getOrNull(index)) {
+                ColumnAlignment.Left -> ":---"
+                ColumnAlignment.Center -> ":---:"
+                ColumnAlignment.Right -> "---:"
+                null -> "---"
+            }
+        }
+        val header = block.header ?: List(columns) { "" }
+        return (listOf(row(header), delimiter) + block.rows.map { row(it) }).joinToString("\n")
     }
 
     private fun listItemToString(item: MarkdownListItem, prefix: String): String {

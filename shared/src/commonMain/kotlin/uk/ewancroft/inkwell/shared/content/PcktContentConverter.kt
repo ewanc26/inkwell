@@ -275,6 +275,13 @@ object PcktContentConverter {
             if (block.language != null) put("language", block.language)
         }
 
+        is MarkdownBlock.Table -> buildMap {
+            // No verified Pckt table shape: keep the table as fenced markdown rather than drop it
+            put("\$type", PcktTypes.BLOCK_CODE_BLOCK)
+            put("plaintext", MarkdownSerializer.tableToString(block))
+            put("language", "markdown")
+        }
+
         is MarkdownBlock.Math -> buildMap {
             put("\$type", PcktTypes.BLOCK_CODE_BLOCK)
             put("plaintext", block.tex)

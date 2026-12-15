@@ -234,6 +234,13 @@ object OffprintContentConverter {
             if (block.language != null) put("language", block.language)
         }
 
+        is MarkdownBlock.Table -> buildMap {
+            // No verified Offprint table shape: keep the table as fenced markdown rather than drop it
+            put("\$type", OffprintTypes.BLOCK_CODE_BLOCK)
+            put("code", MarkdownSerializer.tableToString(block))
+            put("language", "markdown")
+        }
+
         is MarkdownBlock.Math -> buildMap {
             put("\$type", OffprintTypes.BLOCK_MATH_BLOCK)
             put("plaintext", block.tex)
