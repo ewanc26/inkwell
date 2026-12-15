@@ -4,6 +4,7 @@ import InkwellShared
 
 /// The Swift side of draft sync: its storage adapters, driven by the shared
 /// engine across the Kotlin/Swift boundary, against a fake PDS.
+@MainActor
 final class DraftSyncBridgeTests: XCTestCase {
     private let did = "did:plc:ewvi7nxzyoun6zhxrhs64oiz"
 

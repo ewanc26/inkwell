@@ -22,6 +22,14 @@ final class LoginAccessibilityUITests: XCTestCase {
     private func launchApp(contentSize: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-testing"]
+        // Force the signed-out launch surface. A simulator that has ever held
+        // a session keeps its stored account hints in UserDefaults, and the
+        // app then sits on "Restoring your session" while it tries to reach
+        // that PDS, never showing the login screen. A `-key value` launch
+        // argument overrides that default for this launch only; an empty PDS
+        // fails URL parsing in `restoreSessionIfPossible()`, which returns
+        // straight to the login screen without touching the network.
+        app.launchArguments += ["-storedAccountPDS", ""]
         if let contentSize {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize]
         }
