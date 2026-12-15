@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +38,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import uk.ewancroft.inkwell.shared.markdown.ColumnAlignment
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.style.TextDecoration
@@ -225,6 +228,10 @@ fun MarkdownRendererView(
                 is MarkdownBlock.TaskList -> {
                     renderTaskList(block.items, bodyColor, accentColor, uriHandler, boldText, underlineLinks)
                 }
+
+                is MarkdownBlock.Table -> {
+                    renderTable(block, bodyColor, accentColor, uriHandler, boldText, underlineLinks)
+                }
             }
         }
     }
@@ -339,6 +346,61 @@ private fun renderTaskList(
                             stateDescription = if (item.checked == true) "Completed" else "Not completed"
                         },
                 )
+            }
+        }
+    }
+}
+
+/**
+ * GFM table: optional bold header row, per-column alignment, fixed-width
+ * columns so rows line up, and horizontal scrolling for wide tables.
+ */
+@Composable
+private fun renderTable(
+    table: MarkdownBlock.Table,
+    bodyColor: Color,
+    accentColor: Color,
+    uriHandler: androidx.compose.ui.platform.UriHandler,
+    boldText: Boolean = false,
+    underlineLinks: Boolean = true,
+) {
+    val columns = maxOf(table.header?.size ?: 0, table.rows.maxOfOrNull { it.size } ?: 0)
+    if (columns == 0) return
+    val rows = listOfNotNull(table.header?.let { it to true }) + table.rows.map { it to false }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .horizontalScroll(rememberScrollState()),
+    ) {
+        for ((cells, isHeader) in rows) {
+            Row {
+                for (column in 0 until columns) {
+                    val alignment = when (table.alignments.getOrNull(column)) {
+                        ColumnAlignment.Center -> TextAlign.Center
+                        ColumnAlignment.Right -> TextAlign.End
+                        else -> TextAlign.Start
+                    }
+                    val baseStyle = MaterialTheme.typography.bodyMedium
+                    LinkAwareText(
+                        text = renderInline(
+                            cells.getOrElse(column) { "" }.replace("<br>", "\n"),
+                            bodyColor,
+                            accentColor,
+                            uriHandler,
+                            underlineLinks,
+                        ),
+                        style = baseStyle.copy(
+                            textAlign = alignment,
+                            fontWeight = if (isHeader || boldText) FontWeight.Bold else baseStyle.fontWeight,
+                        ),
+                        color = bodyColor,
+                        modifier = Modifier
+                            .width(140.dp)
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
+                }
             }
         }
     }
