@@ -314,6 +314,12 @@ private func sharedBlockToLocal(_ block: MarkdownBlock) -> MarkdownBlockNode {
         return .orderedList(start: Int(list.start), items: list.items.map { sharedListItemToLocal($0) })
     case let list as MarkdownBlock.TaskList:
         return .taskList(items: list.items.map { sharedListItemToLocal($0) })
+    case let table as MarkdownBlock.Table:
+        return .table(
+            header: table.header?.map { $0 as String },
+            rows: table.rows.map { row in row.map { $0 as String } },
+            alignments: table.alignments.map { localAlignment($0) }
+        )
     default:
         return .paragraph(text: "")
     }
@@ -341,6 +347,29 @@ private func localBlockToShared(_ block: MarkdownBlockNode) -> MarkdownBlock {
         return MarkdownBlock.OrderedList(start: Int32(start), items: items.map { localListItemToShared($0) })
     case .taskList(let items):
         return MarkdownBlock.TaskList(items: items.map { localListItemToShared($0) })
+    case .table(let header, let rows, let alignments):
+        return MarkdownBlock.Table(
+            header: header,
+            rows: rows,
+            alignments: alignments.map { sharedAlignment($0) }
+        )
+    }
+}
+
+private func localAlignment(_ value: Any?) -> MarkdownColumnAlignment? {
+    guard let alignment = value as? ColumnAlignment else { return nil }
+    if alignment == ColumnAlignment.left { return .left }
+    if alignment == ColumnAlignment.center { return .center }
+    if alignment == ColumnAlignment.right { return .right }
+    return nil
+}
+
+private func sharedAlignment(_ alignment: MarkdownColumnAlignment?) -> ColumnAlignment? {
+    switch alignment {
+    case .left: return ColumnAlignment.left
+    case .center: return ColumnAlignment.center
+    case .right: return ColumnAlignment.right
+    case nil: return nil
     }
 }
 

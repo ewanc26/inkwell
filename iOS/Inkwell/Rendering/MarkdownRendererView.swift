@@ -163,6 +163,57 @@ struct MarkdownRendererView: View {
 
         case .taskList(let items):
             renderTaskList(items)
+
+        case .table(let header, let rows, let alignments):
+            renderTable(header: header, rows: rows, alignments: alignments)
+        }
+    }
+
+    /// GFM table: optional bold header row, per-column alignment, and fixed-width
+    /// columns so rows line up. Wide tables scroll horizontally.
+    private func renderTable(header: [String]?, rows: [[String]], alignments: [MarkdownColumnAlignment?]) -> some View {
+        let columnCount = max(header?.count ?? 0, rows.map(\.count).max() ?? 0)
+        let tableRows: [(cells: [String], isHeader: Bool)] =
+            (header.map { [(cells: $0, isHeader: true)] } ?? []) + rows.map { (cells: $0, isHeader: false) }
+
+        return ScrollView(.horizontal, showsIndicators: true) {
+            Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
+                ForEach(tableRows.indices, id: \.self) { rowIndex in
+                    let row = tableRows[rowIndex]
+                    GridRow {
+                        ForEach(0..<columnCount, id: \.self) { column in
+                            let alignment = column < alignments.count ? alignments[column] : nil
+                            Text(renderInline(column < row.cells.count ? row.cells[column] : ""))
+                                .font(theme.bodyFont(.body))
+                                .fontWeight(row.isHeader ? .semibold : .regular)
+                                .foregroundStyle(foregroundColor)
+                                .multilineTextAlignment(textAlignment(for: alignment))
+                                .frame(width: 140, alignment: frameAlignment(for: alignment))
+                                .padding(8)
+                                .background(row.isHeader ? foregroundColor.opacity(0.06) : Color.clear)
+                                .overlay(Rectangle().stroke(foregroundColor.opacity(0.12), lineWidth: 0.5))
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func textAlignment(for alignment: MarkdownColumnAlignment?) -> TextAlignment {
+        switch alignment {
+        case .center: return .center
+        case .right: return .trailing
+        default: return .leading
+        }
+    }
+
+    private func frameAlignment(for alignment: MarkdownColumnAlignment?) -> Alignment {
+        switch alignment {
+        case .center: return .center
+        case .right: return .trailing
+        default: return .leading
         }
     }
 

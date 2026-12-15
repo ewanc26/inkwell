@@ -177,6 +177,12 @@ struct OffprintProvider: ContentProvider {
                 type: b("codeBlock"), code: content, language: language
             )
 
+        case .table:
+            // No verified Offprint table shape: keep the table as fenced markdown.
+            return OffprintBlock(
+                type: b("codeBlock"), code: MarkdownSerializerEngine.serialize([block]), language: "markdown"
+            )
+
         case .math(let tex):
             return OffprintBlock(type: b("mathBlock"), plaintext: tex)
 
