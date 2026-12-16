@@ -54,5 +54,5 @@ Description: |-
 # still-pending submission.
 AutoUpdateMode: None
 UpdateCheckMode: None
-CurrentVersion: '2.8.0'
-CurrentVersionCode: 20
+CurrentVersion: '2.8.1'
+CurrentVersionCode: 21
