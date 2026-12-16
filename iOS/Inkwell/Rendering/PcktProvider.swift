@@ -184,6 +184,12 @@ struct PcktProvider: ContentProvider {
                 type: b("codeBlock"), plaintext: content, language: language
             )
 
+        case .table:
+            // No verified Pckt table shape: keep the table as fenced markdown.
+            return PcktBlock(
+                type: b("codeBlock"), plaintext: MarkdownSerializerEngine.serialize([block]), language: "markdown"
+            )
+
         case .math:
             // Pckt doesn't have a math block; store as code
             return nil

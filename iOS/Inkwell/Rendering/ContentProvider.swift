@@ -150,6 +150,15 @@ enum MarkdownBlockNode {
     case unorderedList(items: [MarkdownListItemNode])
     case orderedList(start: Int, items: [MarkdownListItemNode])
     case taskList(items: [MarkdownListItemNode])
+    /// GFM table. `header` is nil when the table has no header row.
+    case table(header: [String]?, rows: [[String]], alignments: [MarkdownColumnAlignment?])
+}
+
+/// Column alignment for a markdown table; nil means the default (leading).
+enum MarkdownColumnAlignment: Equatable {
+    case left
+    case center
+    case right
 }
 
 struct MarkdownListItemNode {

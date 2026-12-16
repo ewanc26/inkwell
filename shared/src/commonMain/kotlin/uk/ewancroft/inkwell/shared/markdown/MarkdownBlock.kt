@@ -27,7 +27,20 @@ sealed class MarkdownBlock {
     data class OrderedList(val start: Int, val items: List<MarkdownListItem>) : MarkdownBlock()
 
     data class TaskList(val items: List<MarkdownListItem>) : MarkdownBlock()
+
+    /**
+     * A GFM table. [header] is null when the table has no header row. Cells
+     * hold inline markdown. [alignments] has one entry per column; null means
+     * the default (left).
+     */
+    data class Table(
+        val header: List<String>?,
+        val rows: List<List<String>>,
+        val alignments: List<ColumnAlignment?> = emptyList(),
+    ) : MarkdownBlock()
 }
+
+enum class ColumnAlignment { Left, Center, Right }
 
 data class MarkdownListItem(
     val text: String,

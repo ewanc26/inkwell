@@ -9,6 +9,7 @@ import ATProtoKit
 /// The thresholds are measured rather than hardcoded: each test encodes the
 /// candidate record, then sets `limit` relative to that measurement, so the
 /// boundary is exact instead of approximate.
+@MainActor
 final class WriterContentSpillTests: XCTestCase {
 
     // MARK: - Fixtures

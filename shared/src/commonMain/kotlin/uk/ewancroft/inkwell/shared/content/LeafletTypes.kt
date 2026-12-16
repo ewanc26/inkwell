@@ -10,6 +10,7 @@ object LeafletTypes {
     const val BLOCKS_BLOCKQUOTE = "pub.leaflet.blocks.blockquote"
     const val BLOCKS_CODE = "pub.leaflet.blocks.code"
     const val BLOCKS_MATH = "pub.leaflet.blocks.math"
+    const val BLOCKS_TABLE = "pub.leaflet.blocks.table"
     const val BLOCKS_IMAGE = "pub.leaflet.blocks.image"
     const val BLOCKS_IMAGE_GALLERY = "pub.leaflet.blocks.imageGallery"
     const val BLOCKS_HORIZONTAL_RULE = "pub.leaflet.blocks.horizontalRule"

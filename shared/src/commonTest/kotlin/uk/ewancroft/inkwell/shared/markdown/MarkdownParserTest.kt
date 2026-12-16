@@ -198,4 +198,67 @@ class MarkdownParserTest {
         val reparsed2 = MarkdownParser.parse(serialized)
         assertEquals(reparsed, reparsed2)
     }
+
+    // ── Tables ──────────────────────────────────────────────────────────
+
+    @Test
+    fun parseTableWithHeaderAndAlignment() {
+        val blocks = MarkdownParser.parse("| Who | Likes |\n| :--- | ---: |\n| Jared | music |\n| Celine | drawing |")
+        assertEquals(1, blocks.size)
+        assertEquals(
+            MarkdownBlock.Table(
+                header = listOf("Who", "Likes"),
+                rows = listOf(listOf("Jared", "music"), listOf("Celine", "drawing")),
+                alignments = listOf(ColumnAlignment.Left, ColumnAlignment.Right),
+            ),
+            blocks[0],
+        )
+    }
+
+    @Test
+    fun blankHeaderMeansNoHeader() {
+        val blocks = MarkdownParser.parse("|  |  |\n| --- | --- |\n| a | b |")
+        val table = blocks[0] as MarkdownBlock.Table
+        assertEquals(null, table.header)
+        assertEquals(listOf(listOf("a", "b")), table.rows)
+    }
+
+    @Test
+    fun escapedPipeStaysInCell() {
+        val blocks = MarkdownParser.parse("| a \\| b | c |\n| --- | --- |\n| 1 | 2 |")
+        val table = blocks[0] as MarkdownBlock.Table
+        assertEquals(listOf("a | b", "c"), table.header)
+    }
+
+    @Test
+    fun tableInterruptsParagraph() {
+        val blocks = MarkdownParser.parse("Intro line\n| a | b |\n| --- | --- |\n| 1 | 2 |")
+        assertEquals(2, blocks.size)
+        assertEquals("Intro line", (blocks[0] as MarkdownBlock.Paragraph).text)
+        assertEquals(MarkdownBlock.Table(listOf("a", "b"), listOf(listOf("1", "2")), listOf(null, null)), blocks[1])
+    }
+
+    @Test
+    fun pipeWithoutDelimiterIsParagraph() {
+        val blocks = MarkdownParser.parse("a | b")
+        assertEquals(MarkdownBlock.Paragraph("a | b"), blocks[0])
+    }
+
+    @Test
+    fun roundTripTable() {
+        val original = "| Who | Likes |\n| --- | ---: |\n| Jared | music |"
+        assertEquals(original, MarkdownSerializer.serialize(MarkdownParser.parse(original)))
+    }
+
+    @Test
+    fun roundTripTableWithEscapedPipe() {
+        val original = "| a \\| b | c |\n| --- | --- |\n| 1 | 2 |"
+        assertEquals(original, MarkdownSerializer.serialize(MarkdownParser.parse(original)))
+    }
+
+    @Test
+    fun serializeTableWithoutHeaderUsesBlankHeader() {
+        val table = MarkdownBlock.Table(header = null, rows = listOf(listOf("a", "b")))
+        assertEquals("|  |  |\n| --- | --- |\n| a | b |", MarkdownSerializer.serialize(listOf(table)))
+    }
 }

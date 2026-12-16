@@ -123,6 +123,9 @@ struct LeafletProvider: ContentProvider {
             let items = (block.children ?? []).map { leafletListItemToMarkdown($0) }
             return .orderedList(start: start, items: items)
 
+        case LeafletTypes.shared.BLOCKS_TABLE:
+            return leafletTableToMarkdown(block)
+
         default:
             if let label = lossLabels[block.type] {
                 lost.insert(label)
@@ -131,6 +134,30 @@ struct LeafletProvider: ContentProvider {
             }
             return nil
         }
+    }
+
+    /// Leaflet table → GFM table. Line breaks inside cells become `<br>`.
+    private func leafletTableToMarkdown(_ block: LeafletBlock) -> MarkdownBlockNode? {
+        let rows: [[String]] = (block.rows ?? []).map { row in
+            row.cells.map { cell in
+                FacetConverter.facetsToMarkdown(cell.plaintext, facets: cell.facets, schema: schema)
+                    .replacingOccurrences(of: "\n", with: "<br>")
+            }
+        }
+        guard !rows.isEmpty else { return nil }
+        let hasHeader = block.headerRow == true
+        let alignments: [MarkdownColumnAlignment?] = (block.columnAlignments ?? []).map { value in
+            switch value {
+            case "center": return .center
+            case "right": return .right
+            default: return nil
+            }
+        }
+        return .table(
+            header: hasHeader ? rows[0] : nil,
+            rows: hasHeader ? Array(rows.dropFirst()) : rows,
+            alignments: alignments
+        )
     }
 
     private func leafletListItemToMarkdown(_ item: LeafletListItem, depth: Int = 0) -> MarkdownListItemNode {
@@ -258,6 +285,30 @@ struct LeafletProvider: ContentProvider {
         case .taskList(let items):
             let listItems = items.map { markdownToLeafletListItem($0, ordered: false, previousBlobs: previousBlobs) }
             return LeafletBlock(type: LeafletTypes.shared.BLOCKS_UNORDERED_LIST, children: listItems)
+
+        case .table(let header, let rows, let alignments):
+            let allRows: [[String]] = (header.map { [$0] } ?? []) + rows
+            let columns = allRows.map(\.count).max() ?? 0
+            let leafletRows: [LeafletTableRow] = allRows.map { cells in
+                LeafletTableRow(cells: (0..<columns).map { index in
+                    let text = (index < cells.count ? cells[index] : "").replacingOccurrences(of: "<br>", with: "\n")
+                    let (plaintext, facets) = FacetConverter.markdownToFacets(text, schema: schema)
+                    return LeafletTableCell(plaintext: plaintext, facets: facets.isEmpty ? nil : facets)
+                })
+            }
+            let columnAlignments: [String] = (0..<columns).map { index in
+                switch index < alignments.count ? alignments[index] : nil {
+                case .center: return "center"
+                case .right: return "right"
+                default: return "left"
+                }
+            }
+            return LeafletBlock(
+                type: LeafletTypes.shared.BLOCKS_TABLE,
+                rows: leafletRows,
+                headerRow: header != nil,
+                columnAlignments: columnAlignments
+            )
         }
     }
 

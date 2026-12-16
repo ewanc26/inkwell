@@ -31,7 +31,7 @@ export const LINKS = {
   privacy: { href: "/privacy" },
   terms: { href: "/terms" },
   download: { href: "/#download" },
-  fdroidRepo: { href: "/fdroid/repo" },
+  fdroidRepo: { href: "/fdroid/repo/index.html" },
   standardSite: { href: "https://standard.site" },
   atproto: { href: "https://atproto.com" },
   altstore: { href: "https://altstore.io" },

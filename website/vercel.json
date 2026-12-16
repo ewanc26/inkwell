@@ -7,5 +7,12 @@
     }
   },
   "installCommand": "pnpm install",
+  "redirects": [
+    {
+      "source": "/fdroid/repo",
+      "destination": "/fdroid/repo/index.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [{ "source": "/favicon.ico", "destination": "/favicon.svg" }]
 }

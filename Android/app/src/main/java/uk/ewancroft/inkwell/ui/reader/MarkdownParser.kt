@@ -3,6 +3,7 @@ package uk.ewancroft.inkwell.ui.reader
 import uk.ewancroft.inkwell.shared.markdown.MarkdownParser as SharedMarkdownParser
 import uk.ewancroft.inkwell.shared.markdown.MarkdownBlock as SharedMarkdownBlock
 import uk.ewancroft.inkwell.shared.markdown.MarkdownListItem as SharedMarkdownListItem
+import uk.ewancroft.inkwell.shared.markdown.ColumnAlignment
 
 /**
  * Delegates to the shared KMP [SharedMarkdownParser]. Kept in this package
@@ -31,6 +32,11 @@ sealed class MarkdownBlock {
     data class UnorderedList(val items: List<MarkdownListItem>) : MarkdownBlock()
     data class OrderedList(val start: Int, val items: List<MarkdownListItem>) : MarkdownBlock()
     data class TaskList(val items: List<MarkdownListItem>) : MarkdownBlock()
+    data class Table(
+        val header: List<String>?,
+        val rows: List<List<String>>,
+        val alignments: List<ColumnAlignment?>,
+    ) : MarkdownBlock()
 }
 
 data class MarkdownListItem(
@@ -52,6 +58,7 @@ private fun SharedMarkdownBlock.toLocal(): MarkdownBlock = when (this) {
     is SharedMarkdownBlock.UnorderedList -> MarkdownBlock.UnorderedList(items.map { it.toLocal() })
     is SharedMarkdownBlock.OrderedList -> MarkdownBlock.OrderedList(start, items.map { it.toLocal() })
     is SharedMarkdownBlock.TaskList -> MarkdownBlock.TaskList(items.map { it.toLocal() })
+    is SharedMarkdownBlock.Table -> MarkdownBlock.Table(header, rows, alignments)
 }
 
 private fun SharedMarkdownListItem.toLocal(): MarkdownListItem =
