@@ -28,11 +28,11 @@ import uk.ewancroft.inkwell.TestingConfig
 import uk.ewancroft.inkwell.TestingModeException
 import uk.ewancroft.inkwell.shared.AtUri
 import uk.ewancroft.inkwell.shared.graph.CollectionNsids
+import uk.ewancroft.inkwell.shared.identity.DidResolution
 import uk.ewancroft.inkwell.shared.model.UserLexicon
 import uk.ewancroft.inkwell.shared.xrpc.XrpcEndpoints
 import uk.ewancroft.inkwell.shared.validation.JsonSafety
 import java.net.URLEncoder
-import java.net.URI
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -51,45 +51,16 @@ data class UserSessionInfo(
 
 internal class PdsResolutionException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
-internal fun didDocumentUrl(did: String): String {
-    return when {
-        did.startsWith("did:plc:") -> "https://plc.directory/${URLEncoder.encode(did, "UTF-8")}".replace("%3A", ":")
-        did.startsWith("did:web:") -> {
-            val parts = did.removePrefix("did:web:").split(':')
-            check(parts.isNotEmpty() && parts.first().isNotBlank()) { "Invalid did:web identifier" }
-            check(parts.none { it.isBlank() || it == "." || it == ".." }) { "Invalid did:web identifier" }
-            val host = parts.first().replace("%3A", ":", ignoreCase = true)
-            check(URI("https://$host").host != null) { "Invalid did:web host" }
-            if (parts.size == 1) "https://$host/.well-known/did.json"
-            else "https://$host/${parts.drop(1).joinToString("/")}/did.json"
-        }
-        else -> throw PdsResolutionException("Unsupported DID method: $did")
-    }
-}
+// DID and identity-document rules live in shared KMP (`DidResolution`); these
+// wrappers only translate its nullable results into this file's exception type.
 
-internal fun extractAtprotoPdsEndpoint(document: JsonObject, did: String): String {
-    val service = document["service"]?.jsonArray.orEmpty().firstOrNull { element ->
-        val obj = element.jsonObject
-        val id = obj["id"]?.jsonPrimitive?.contentOrNull
-        val type = obj["type"]?.jsonPrimitive?.contentOrNull
-        (id == "#atproto_pds" || id == "$did#atproto_pds") && type == "AtprotoPersonalDataServer"
-    }?.jsonObject ?: throw PdsResolutionException("DID document has no valid #atproto_pds service")
-    val endpoint = service["serviceEndpoint"]?.jsonPrimitive?.contentOrNull
-        ?: throw PdsResolutionException("#atproto_pds service has no endpoint")
-    val uri = runCatching { URI(endpoint) }.getOrNull()
-    check(
-        uri?.scheme == "https" &&
-            uri.host != null &&
-            !uri.isOpaque &&
-            uri.userInfo == null &&
-            uri.query == null &&
-            uri.fragment == null &&
-            (uri.path.isNullOrEmpty() || uri.path == "/")
-    ) {
-        "#atproto_pds endpoint must be an HTTPS URL"
-    }
-    return endpoint.trimEnd('/')
-}
+internal fun didDocumentUrl(did: String): String =
+    DidResolution.documentUrl(did, DidResolution.PLC_DIRECTORY)
+        ?: throw PdsResolutionException("Unsupported or invalid DID: $did")
+
+internal fun extractAtprotoPdsEndpoint(document: JsonObject, did: String): String =
+    DidResolution.pdsEndpoint(document.toString(), did)
+        ?: throw PdsResolutionException("DID document has no valid HTTPS #atproto_pds endpoint")
 
 internal object RateLimitRetryPolicy {
     const val MAX_DELAY_MS = 60_000L

@@ -129,49 +129,30 @@ final class StandardSiteTests: XCTestCase {
 
     func testDIDWebUsesItsAuthoritativeDocumentPath() {
         XCTAssertEqual(
-            didDocumentURL(for: "did:web:example.com")?.absoluteString,
+            SharedDidResolution.documentURL(for: "did:web:example.com", plcDirectoryBase: SharedDidResolution.plcDirectory)?.absoluteString,
             "https://example.com/.well-known/did.json"
         )
         XCTAssertEqual(
-            didDocumentURL(for: "did:web:example.com:users:alice")?.absoluteString,
+            SharedDidResolution.documentURL(for: "did:web:example.com:users:alice", plcDirectoryBase: SharedDidResolution.plcDirectory)?.absoluteString,
             "https://example.com/users/alice/did.json"
         )
         XCTAssertEqual(
-            didDocumentURL(for: "did:plc:alice")?.absoluteString,
+            SharedDidResolution.documentURL(for: "did:plc:alice", plcDirectoryBase: SharedDidResolution.plcDirectory)?.absoluteString,
             "https://plc.directory/did:plc:alice"
         )
     }
 
     func testDIDDocumentRequiresTheAtprotoPDSService() {
-        let document: [String: Any] = [
-            "service": [[
-                "id": "did:web:example.com#atproto_pds",
-                "type": "AtprotoPersonalDataServer",
-                "serviceEndpoint": "https://pds.example/"
-            ]]
-        ]
-        XCTAssertEqual(
-            atprotoPDSURL(from: document, did: "did:web:example.com")?.absoluteString,
-            "https://pds.example/"
-        )
+        let did = "did:web:example.com"
+        let valid = ##"{"id":"did:web:example.com","service":[{"id":"did:web:example.com#atproto_pds","type":"AtprotoPersonalDataServer","serviceEndpoint":"https://pds.example/"}]}"##
+        XCTAssertTrue(SharedDidResolution.documentClaims(valid, did: did))
+        XCTAssertEqual(SharedDidResolution.pdsEndpoint(documentJSON: valid, did: did), "https://pds.example")
 
-        let invalid: [String: Any] = [
-            "service": [[
-                "id": "#atproto_pds",
-                "type": "Other",
-                "serviceEndpoint": "http://pds.example"
-            ]]
-        ]
-        XCTAssertNil(atprotoPDSURL(from: invalid, did: "did:web:example.com"))
+        let invalid = ##"{"service":[{"id":"#atproto_pds","type":"Other","serviceEndpoint":"http://pds.example"}]}"##
+        XCTAssertNil(SharedDidResolution.pdsEndpoint(documentJSON: invalid, did: did))
 
-        let pathBearing: [String: Any] = [
-            "service": [[
-                "id": "#atproto_pds",
-                "type": "AtprotoPersonalDataServer",
-                "serviceEndpoint": "https://pds.example/xrpc"
-            ]]
-        ]
-        XCTAssertNil(atprotoPDSURL(from: pathBearing, did: "did:web:example.com"))
+        let pathBearing = ##"{"service":[{"id":"#atproto_pds","type":"AtprotoPersonalDataServer","serviceEndpoint":"https://pds.example/xrpc"}]}"##
+        XCTAssertNil(SharedDidResolution.pdsEndpoint(documentJSON: pathBearing, did: did))
     }
 
     func testPublicationAssociationPrefersATURIAndAcceptsNormalizedURL() {
