@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Rotates older iOS (.ipa) and Android (.apk) binaries out of the hosted tree.
 #
-# Only the working tree the website deploys from is changed. Git history is
-# never rewritten, so every older binary stays recoverable from the commit that
-# added it. Newest versions are kept (default 2: the current release plus one
-# rollback target) so AltStore and F-Droid users can still step back one version.
+# Rotated-out binaries are MOVED (never deleted) to the archive folder
+# $INKWELL_ARCHIVE_DIR (default /Volumes/Storage/inkwell-release-archive), in
+# ios/ and android/ subfolders. Pruned AltStore source.json entries are saved
+# there as JSON. Git history is never rewritten. The newest versions are kept
+# in the hosted tree (default 2: the current release plus one rollback target)
+# so AltStore and F-Droid users can still step back one version.
 #
 # Usage:
 #   tools/release/rotate-artifacts.sh [--keep N]           dry run: print the plan
@@ -38,6 +40,9 @@ done
 IPA_DIR="website/static/altstore"
 IOS_SOURCES=("iOS/altstore/source.json" "website/static/altstore/source.json")
 FDROID_SRC="Android/fdroid-repo"
+# Rotated-out binaries are moved here, outside the repo, so they are never lost.
+# Override with INKWELL_ARCHIVE_DIR.
+ARCHIVE_DIR="${INKWELL_ARCHIVE_DIR:-/Volumes/Storage/inkwell-release-archive}"
 # `archive/` is F-Droid's older-version store. `fdroid update` pulls archived
 # APKs back into repo/, so anything we rotate out must go from archive/ too.
 APK_DIRS=("$FDROID_SRC/repo" "$FDROID_SRC/archive" "website/static/fdroid/repo")
@@ -121,24 +126,49 @@ fi
 
 # ── apply ────────────────────────────────────────────────────────
 
+mkdir -p "$ARCHIVE_DIR/ios" "$ARCHIVE_DIR/android" \
+  || fail "cannot create archive folder $ARCHIVE_DIR (set INKWELL_ARCHIVE_DIR to a writable path)"
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+
+# Moves a rotated-out binary into the archive folder. Never overwrites: if the
+# archive already holds an identical copy (repo and website hold the same APK),
+# the duplicate is dropped; a different file with the same name is an error.
+archive_file() { # src, kind (ios|android)
+  local src="$1" kind="$2"
+  local dest="$ARCHIVE_DIR/$kind/${src##*/}"
+  if [[ -e "$dest" ]]; then
+    cmp -s "$src" "$dest" || fail "archive already holds a different ${src##*/}; resolve by hand"
+    rm -f "$src"
+    echo "  duplicate of $dest dropped from $src"
+  else
+    mv "$src" "$dest"
+    echo "  archived $src -> $dest"
+  fi
+}
+
 keep_json="$(printf '%s\n' "$IPA_KEEP" | sed '/^$/d' | jq -R . | jq -s .)"
 for src in "${IOS_SOURCES[@]}"; do
+  # Keep the pruned AltStore entries so a rolled-back version can be re-listed.
+  label="$(echo "$src" | tr '/' '_')"
+  jq --indent 2 --argjson keep "$keep_json" '
+    .apps[0].versions | map(select(.version as $v | $keep | index($v) | not))
+  ' "$src" > "$ARCHIVE_DIR/ios/pruned-altstore-${label%.json}-$stamp.json"
   tmp="$(mktemp)"
   jq --indent 2 --argjson keep "$keep_json" '
     .apps[0].versions |= map(select(.version as $v | $keep | index($v)))
   ' "$src" > "$tmp"
   mv "$tmp" "$src"
-  echo "✓ pruned AltStore versions in $src"
+  echo "✓ pruned AltStore versions in $src (entries saved to $ARCHIVE_DIR/ios)"
 done
 
 for f in "${drop_ipas[@]}"; do
-  rm -f "$f"
+  archive_file "$f" ios
 done
 
 if (( ${#drop_apks[@]} > 0 )); then
   command -v fdroid >/dev/null || fail "fdroid is required to regenerate the index"
   for f in "${drop_apks[@]}"; do
-    rm -f "$f"
+    archive_file "$f" android
   done
   (cd "$FDROID_SRC" && fdroid update --clean)
   rm -rf "$WEBSITE_FDROID"

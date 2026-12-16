@@ -18,14 +18,15 @@ serve them from: `website/static/altstore/`, `website/static/fdroid/repo/`, and
 `Android/fdroid-repo/repo|archive/`. Only the newest two versions stay in the
 working tree. After publishing, run `tools/release/rotate-artifacts.sh` (dry
 run by default, `--yes` applies it). It prunes both AltStore `source.json`
-copies, removes older files from every hosted directory including F-Droid's
+copies, moves older files out of every hosted directory including F-Droid's
 `archive/`, and regenerates the F-Droid index with `fdroid update --clean`
 (needs the local keystore). `--check` is the read-only budget test that CI
 runs as the `hosted-binaries` job.
 
-Rotation changes the working tree only. Git history is never rewritten to
-remove binaries, so every rotated version is still recoverable from the commit
-that added it.
+Rotated binaries are moved, never deleted, into `/Volumes/Storage/inkwell-release-archive`
+(`ios/` and `android/`, overridable with `INKWELL_ARCHIVE_DIR`). Pruned AltStore
+entries are saved there as JSON. The rotation never overwrites an archived
+file. Git history is never rewritten to remove binaries.
 
 ## Provenance and SBOMs
 
