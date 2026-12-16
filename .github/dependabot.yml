@@ -9,7 +9,6 @@ updates:
   - package-ecosystem: gradle
     directories:
       - "/Android"
-      - "/Android/app"
       - "/Android/lint-rules"
       - "/shared"
     schedule:
@@ -49,6 +48,11 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 3
+    ignore:
+      # gradle/actions v6 moved caching into a component under Gradle's
+      # proprietary Terms of Use; stay on v5 or earlier.
+      - dependency-name: "gradle/actions*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
