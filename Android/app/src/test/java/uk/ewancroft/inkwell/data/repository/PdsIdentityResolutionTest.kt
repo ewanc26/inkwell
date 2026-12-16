@@ -38,7 +38,7 @@ class PdsIdentityResolutionTest {
             """{"service":[{"id":"#atproto_pds","type":"AtprotoPersonalDataServer","serviceEndpoint":"https://pds.example/xrpc"}]}""",
         ).jsonObject
 
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith<PdsResolutionException> {
             extractAtprotoPdsEndpoint(document, "did:web:example.com")
         }
     }

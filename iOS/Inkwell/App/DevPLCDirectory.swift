@@ -64,23 +64,18 @@ enum DevIdentityResolver {
             guard let wellKnown = URL(string: "https://\(identifier)/.well-known/atproto-did") else { return nil }
             let (data, response) = try await URLSession.shared.data(from: wellKnown)
             guard (response as? HTTPURLResponse)?.statusCode == 200,
-                  let text = String(data: data, encoding: .utf8)?
-                    .trimmingCharacters(in: .whitespacesAndNewlines),
-                  text.hasPrefix("did:") else { return nil }
-            did = text
+                  let text = String(data: data, encoding: .utf8),
+                  let normalized = SharedDidResolution.normalizedDID(from: text) else { return nil }
+            did = normalized
         }
 
-        guard let documentURL = didDocumentURL(for: did) else { return nil }
-        let (data, response) = try await URLSession.shared.data(from: documentURL)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        let document = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
-        let endpoint = atprotoPDSURL(from: document, did: did)?.absoluteString
-        // ResolvedData's memberwise initializer is internal to ATResolve, but
-        // the type is Codable, so decode it with the package's own shape.
-        var payload: [String: Any] = ["did": did, "handle": identifier]
-        if let endpoint { payload["serviceEndpoint"] = endpoint }
-        let json = try JSONSerialization.data(withJSONObject: payload)
-        return try JSONDecoder().decode(ResolvedData.self, from: json)
+        guard let document = try await fetchDIDDocument(did),
+              SharedDidResolution.documentClaims(document, did: did) else { return nil }
+        return try LoginStateManager.makeResolvedData(
+            did: did,
+            handle: identifier,
+            serviceEndpoint: SharedDidResolution.pdsEndpoint(documentJSON: document, did: did)
+        )
     }
 }
 #endif
