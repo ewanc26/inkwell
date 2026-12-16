@@ -1,0 +1,12 @@
+{
+  "setup": "git lfs pull && cd website && pnpm install --frozen-lockfile",
+  "copy": [
+    "Android/local.properties",
+    "website/.vercel/project.json",
+    ".claude/settings.local.json"
+  ],
+  "buildFiles": [
+    "website/.svelte-kit",
+    "website/.vercel/output"
+  ]
+}
