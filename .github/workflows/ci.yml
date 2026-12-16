@@ -29,6 +29,18 @@ jobs:
           node-version: 22
       - run: node tools/legal/render.mjs --check
 
+  # Keeps the hosted binary tree within budget (newest two IPA/APK versions).
+  # Read-only and secret-free: it counts what is on disk and in source.json.
+  # A failure means a release was published without running
+  # `tools/release/rotate-artifacts.sh --yes` locally. Older binaries stay in
+  # git history; history is never rewritten.
+  hosted-binaries:
+    name: Hosted binary budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: tools/release/rotate-artifacts.sh --check
+
   # Cheap and correctness-critical for the same reason as legal-sync: catches
   # a checked-in Standard.site schema/fixture drifting from its pinned CID or
   # digest (see tools/lexicons/update-standard-site.mjs). Offline and

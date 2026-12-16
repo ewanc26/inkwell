@@ -61,7 +61,7 @@ AI tools may be used when contributing. Add `Co-authored-by:` trailers crediting
 - **The shared core is not covered by `xcodebuild ... test`.** `SharedKMP*.swift` calls into a prebuilt `InkwellShared.xcframework`; its 135 tests live in `../shared/src/commonTest/` and only run via Gradle from `../Android`: `./gradlew :shared:jvmTest` (or `:shared:allTests` for the Kotlin/Native iOS targets, much slower). If a change touches shared logic — markdown, facets, content conversion, reader themes, verification URLs, tip/notification policy — run that task and rebuild the XCFramework; a green iOS test run proves nothing about it.
 - Manually exercise fresh/cancelled OAuth, bad state/issuer/nonce, restore/refresh/revocation/logout, moderation list loading and unmute/unblock after fresh authorization, every reader format, Unicode facets, blobs, create/edit/delete, subscriptions/recommends/comments, verification, pagination, offline errors, and background/local notifications.
 - `altstore/source.json` must match bundle/version/build, privacy/permissions, hosted icon/IPA, byte size, and release notes. Screenshots are hosted at `https://inkwell.ewancroft.uk/screenshots/ios/`.
-- Never commit IPA archives, signing profiles, DerivedData, xcuserdata/UI state, or real credentials.
+- Commit an IPA only as a hosted AltStore copy under `website/static/altstore/` (see the hosted binaries rule in `../AGENTS.md`); keep the newest two and rotate older ones out with `tools/release/rotate-artifacts.sh --yes`. Never commit other IPA archives, signing profiles, DerivedData, xcuserdata/UI state, or real credentials.
 
 ## Things that look wrong but are not
 
