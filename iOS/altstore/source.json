@@ -27,6 +27,15 @@
       ],
       "versions": [
         {
+          "version": "2.8.1",
+          "date": "2026-12-16",
+          "localizedDescription": "## iOS (2.8.1, build 68)\n\n### Fixed\n- Sign-in no longer fails with \"The operation couldn't be completed (ATResolve error 1)\" for handles whose `/.well-known/atproto-did` answer is the AT URI form (`at://did:plc:…`) with a trailing newline. Reported in #241 for `jagk.dev`.\n\n### Added\n- Sign-in for `did:web` identities, resolved from their own DID document.\n\n## Android (2.8.1, versionCode 21)\n\nNo user-visible changes in this release. The DID document rules used for PDS discovery now come from the shared Kotlin module, the same code iOS uses. Behaviour is unchanged for existing accounts.\n",
+          "downloadURL": "https://inkwell.ewancroft.uk/altstore/Inkwell-2.8.1.ipa",
+          "size": 13838032,
+          "sha256": "04345e05d023def210f1eb9d9ed6a03d328089d43baafaccba03ad3e34a3fe9e",
+          "buildVersion": "68"
+        },
+        {
           "version": "2.8.0",
           "date": "2026-12-15",
           "localizedDescription": "## Inkwell 2.8.0\n\nTable blocks are now supported in the reader and the editor's Markdown pipeline.\n\n### Both platforms\n\n- Leaflet `table` blocks render as real tables: optional bold header row, per-column alignment, and horizontal scrolling for wide tables.\n- Markdown pipe tables (GFM) are parsed and rendered, and they round-trip through the shared core.\n\n### iOS (build 66)\n\n- Native table rendering in the reader, including Leaflet table read and write.\n- Pckt and Offprint records keep tables as fenced `markdown` code blocks, because those formats' table records aren't supported yet.\n\n### Android (versionCode 20)\n\n- Native table rendering in the reader.\n- Tables in Pckt and Offprint records show as fenced `markdown` code blocks, as on iOS.\n",
@@ -173,12 +182,12 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "2.8.0",
-      "buildVersion": "66",
-      "versionDate": "2026-12-15",
-      "size": 12979538,
-      "sha256": "fb988245ed6d22baa3d7852077127a4dfa53585e710eaacd73e32fc63309dc2e",
-      "downloadURL": "https://inkwell.ewancroft.uk/altstore/Inkwell-2.8.0.ipa",
+      "version": "2.8.1",
+      "buildVersion": "68",
+      "versionDate": "2026-12-16",
+      "size": 13838032,
+      "sha256": "04345e05d023def210f1eb9d9ed6a03d328089d43baafaccba03ad3e34a3fe9e",
+      "downloadURL": "https://inkwell.ewancroft.uk/altstore/Inkwell-2.8.1.ipa",
       "versionDescription": "- fix(ios): add missing ReportReasonType and LoginStateManager+Moderation for content reporting\n- feat(ios,i18n): add Localizable.xcstrings with 357 extracted strings\n- fix(ci): Android APK permission gate (check-release-permissions.sh)\n- chore: merge accessibility, moderation parity, and website fixes from 9 feature branches\n- chore: clean up pbxproj drift from Xcode build cycles"
     }
   ],
