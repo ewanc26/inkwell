@@ -11,7 +11,11 @@
 
 <script lang="ts">
   import { reveal } from "#lib/motion.ts";
-  import { ALTSTORE_SOURCE_LINK, FDROID_REPO_LINK } from "#lib/config.ts";
+  import {
+    ALTSTORE_SOURCE_LINK,
+    FDROID_REPO_LINK,
+    OBTAINIUM_ADD_LINK,
+  } from "#lib/config.ts";
   import { fmt, messages, rich, splitAt } from "#lib/i18n/index.ts";
   import UserCarousel from "#lib/components/UserCarousel.svelte";
   import type { PageData } from "./$types";
@@ -187,6 +191,10 @@
         <a href={FDROID_REPO_LINK} class="btn btn-primary active-press">
           <Download class="h-4 w-4" />
           {m.download.android.addSource}
+        </a>
+        <a href={OBTAINIUM_ADD_LINK} class="btn btn-outline active-press">
+          <Download class="h-4 w-4" />
+          {m.download.android.addObtainium}
         </a>
       </div>
       <p class="mt-3 text-sm text-muted">

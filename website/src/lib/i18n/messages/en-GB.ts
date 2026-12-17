@@ -145,6 +145,7 @@ export const enGB = {
         heading: "Android",
         body: "For Android 8.0 and later. Add Inkwell's repository to F-Droid and install it from there. The Android app is still labelled experimental.",
         addSource: "Add F-Droid repo",
+        addObtainium: "Add to Obtainium",
         note: "Or open [inkwell.ewancroft.uk/fdroid/repo](fdroidRepo) to browse the repository or scan its QR code. Source on [GitHub](github).",
       },
     },

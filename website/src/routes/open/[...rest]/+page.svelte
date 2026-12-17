@@ -18,7 +18,12 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/state";
-  import { SITE, ALTSTORE_SOURCE_LINK, FDROID_REPO_LINK } from "#lib/config.ts";
+  import {
+    SITE,
+    ALTSTORE_SOURCE_LINK,
+    FDROID_REPO_LINK,
+    OBTAINIUM_ADD_LINK,
+  } from "#lib/config.ts";
   import { Download, ExternalLink, BookOpen } from "@lucide/svelte";
 
   // Mirrors the document-AT-URI shape both platforms' HttpsDeepLinkPolicy
@@ -101,6 +106,10 @@
         <a href={FDROID_REPO_LINK} class="btn btn-primary active-press">
           <Download class="h-4 w-4" />
           Android — F-Droid repo
+        </a>
+        <a href={OBTAINIUM_ADD_LINK} class="btn btn-outline active-press">
+          <Download class="h-4 w-4" />
+          Android — Add to Obtainium
         </a>
       </div>
     </div>
