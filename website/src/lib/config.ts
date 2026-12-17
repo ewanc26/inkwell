@@ -69,5 +69,11 @@ export const FOOTER_LINKS = [
 export const ALTSTORE_SOURCE_LINK =
   "altstore://source?url=https%3A%2F%2Finkwell.ewancroft.uk%2Faltstore%2Fsource.json";
 
+// Obtainium deep link (https://wiki.obtainium.imranr.dev/deep_links/).
+// Pre-fills Obtainium's Add App screen with the GitHub repo, whose unified
+// release carries the Android APK.
+export const OBTAINIUM_ADD_LINK =
+  "obtainium://add/https://github.com/ewanc26/inkwell";
+
 export const FDROID_REPO_LINK =
   "https://fdroid.link/#https://inkwell.ewancroft.uk/fdroid/repo?fingerprint=6369CC624D896E379DF35A1AB0C8C7372639C55299750576A6D1048C0E26A2EA";
