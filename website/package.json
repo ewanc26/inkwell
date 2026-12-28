@@ -12,7 +12,7 @@
     "format": "prettier --write --ignore-unknown ."
   },
   "devDependencies": {
-    "@lucide/svelte": "^1.91.0",
+    "@lucide/svelte": "^1.94.0",
     "@sveltejs/adapter-vercel": "^7.0.5",
     "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -22,11 +22,11 @@
     "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "svelte": "^5.61.0",
-    "svelte-check": "^4.8.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite": "^8.4.3"
+    "vite": "^8.4.5"
   },
   "imports": {
     "#lib/*": "./src/lib/*"
