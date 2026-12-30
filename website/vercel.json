@@ -2,8 +2,7 @@
   "git": {
     "deploymentEnabled": {
       "*": false,
-      "**": false,
-      "main": true
+      "**": false
     }
   },
   "installCommand": "pnpm install",
@@ -14,5 +13,10 @@
       "permanent": false
     }
   ],
-  "rewrites": [{ "source": "/favicon.ico", "destination": "/favicon.svg" }]
+  "rewrites": [
+    {
+      "source": "/favicon.ico",
+      "destination": "/favicon.svg"
+    }
+  ]
 }

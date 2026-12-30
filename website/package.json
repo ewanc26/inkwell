@@ -13,7 +13,8 @@
   },
   "devDependencies": {
     "@lucide/svelte": "^1.94.0",
-    "@sveltejs/adapter-vercel": "^7.0.5",
+    "@sveltejs/adapter-cloudflare": "^10.1.0",
+    "cf": "^1.4.0",
     "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
