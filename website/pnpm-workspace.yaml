@@ -6,4 +6,5 @@
 
 allowBuilds:
   esbuild: true
+  workerd: true
   puppeteer: true
